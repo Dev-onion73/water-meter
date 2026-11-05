@@ -1,0 +1,39 @@
+===== MATLAB VERSION =====
+26.2.0.3433840 (R2026b) Update 1
+Release: 2026b
+Computer: GLNXA64
+Platform: glnxa64
+
+===== INSTALLED PRODUCTS =====
+Antenna Toolbox                               26.2
+Communications Toolbox                        26.2
+DSP System Toolbox                            26.2
+MATLAB                                        26.2
+MATLAB Copilot                                26.2
+Parallel Computing Toolbox                    26.2
+Signal Processing Toolbox                     26.2
+
+===== REQUIRED FUNCTIONS =====
+patch                      built-in (/home/Monke/opt/MATLAB/R2026b/toolbox/matlab/graphics/graphics/primitive/patch)
+triangulation              triangulation is a built-in method
+delaunayTriangulation      delaunayTriangulation is a built-in method
+alphaShape                 alphaShape is a built-in method
+polyshape                  /home/Monke/opt/MATLAB/R2026b/toolbox/matlab/polyfun/@polyshape/polyshape.m
+stlwrite                   /home/Monke/opt/MATLAB/R2026b/toolbox/matlab/polyfun/stlwrite.m
+exportgraphics             /home/Monke/opt/MATLAB/R2026b/toolbox/matlab/graphics/export/exportgraphics.p
+parfor                     built-in (/home/Monke/opt/MATLAB/R2026b/toolbox/matlab/lang/parfor)
+
+===== TOOLBOX-DEPENDENT FUNCTIONS (expected absent) =====
+createpde                  absent
+fegeometry                 absent
+multicuboid                absent
+generateMesh               absent
+parpool                    /home/Monke/opt/MATLAB/R2026b/toolbox/parallel/cluster/cluster/parpool.m
+
+===== MODELLING LEVEL =====
+PDE Toolbox geometry NOT available: Level 1 base-MATLAB geometry only.
+RF Toolbox present: 0
+
+===== WRITE ACCESS =====
+Project directory writable: 1
+Project root: /run/media/Monke/SN_data/Projects/water-meter/Pit-Modelling

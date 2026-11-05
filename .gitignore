@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------------------
+# Generated artefacts
+# ---------------------------------------------------------------------------
+# Published: the figures (images) and the reports are the human-readable record.
+#   **/results/figures/   PNG figures
+#   **/results/reports/   Markdown reports and component manifests
+#
+# The PDF figures are raster renders of the same PNGs (exported with
+# ContentType=image), so they add size without adding information.
+**/results/figures/*.pdf
+#
+# Ignored: large outputs that are reproducible from the configuration files.
+**/results/models/
+**/results/stl/
+**/results/material_data/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# ---------------------------------------------------------------------------
+# MATLAB
+# ---------------------------------------------------------------------------
+*.asv
+*.m~
+*~
+*.autosave
+*.slxc
+slprj/
+codegen/
+
+# ---------------------------------------------------------------------------
+# Local tooling state
+# ---------------------------------------------------------------------------
+.commandcode/
+.old/
+.DS_Store
+Thumbs.db
+*.log
+# Foundation material: the literature corpus and its matrix stay in Context as
+# the project's evidence base, but they are not published to the repo.
+Context/Lit-review/
+Context/model-context/
+# Any .dump directory anywhere in the project is a local archive of superseded
+# or unused material. It is never published.
+.dump/
