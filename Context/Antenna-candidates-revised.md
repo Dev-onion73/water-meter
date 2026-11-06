@@ -23,7 +23,7 @@ context, not a claim taken from the source documents.
 | Constraint | Source |
 |---|---|
 | 868 MHz, SX1262, single RF path | .dump/Antenna-research-approach.md §B3 |
-| Commercial reference 2.85 dBi whip (LWC-868-RD-RA-SMA-PLUG-02) | §B2 |
+| Commercial reference 2.2 dBi whip (LWC-868-RD-RA-SMA-PLUG-02) | §B2 |
 | PDR primary; maximin over environments; also RSSI, SNR, S11, efficiency, energy per successful packet | §B4 |
 | Exhaustive state search before any learning algorithm | §B3 |
 | SX1262 can drive a switched ESPAR or an external beamforming network, but **not** an independently fed active array | §B3 |
@@ -82,7 +82,7 @@ Four consequences that were not in the original plan:
 
 | Original | Verdict | Reason |
 |---|---|---|
-| **P0** commercial whip 2.85 dBi | **Keep, unchanged** | Only true reference point; required for free-space vs in-pit comparison |
+| **P0** commercial whip 2.2 dBi | **Keep, unchanged** | Only true reference point; required for free-space vs in-pit comparison |
 | **P1** fixed patch | **Keep, split in two** | One LP and one CP build. Polarisation is the strongest transferable result in the literature and the rebar mesh makes it pit-specific |
 | **P2** 4-state ESPAR | **Keep, re-specify steering plane** | The cited study steers azimuth. For a pit the dominant escape is upward, so the useful axis is elevation tilt. Azimuth-only steering would test the wrong degrees of freedom |
 | **P3** active phased array | **Defer, and change the architecture** | Not drivable from a single RF path (stated in §B3). Replace the *first* array experiment with a passive switched-beam Butler-fed array, which is compatible with one TX chain. Active arrays stay a later option |
@@ -101,7 +101,7 @@ substrate **[derived]**, to be replaced by real designs.
 
 | ID | Candidate | Polarisation | Approx. footprint | Reconfigurable | SX1262 compatible | Primary question it answers |
 |---|---|---|---|---|---|---|
-| A0 | Commercial whip, 2.85 dBi | Linear, vertical | 86 mm + ground | No | Yes, direct | Absolute reference, and free-space vs in-pit detuning |
+| A0 | Commercial whip, 2.2 dBi (datasheet) | Linear, vertical | 210 mm, 5/8-wave, base coil | No | Yes, direct | Absolute reference, and free-space vs in-pit detuning |
 | A1 | Fixed linearly polarised patch, mounted flat facing the roof | Linear | ≈ 150 × 150 mm with ground | No | Yes | Does directivity toward the roof improve PDR over an omni whip? |
 | A2 | Fixed circularly polarised patch (truncated-corner or dual-feed) | Circular | ≈ 180 × 180 mm with feed | No | Yes | Does polarisation robustness matter in a rebar-lined, metallic enclosure? |
 | A3 | Four-state switched parasitic array (ESPAR) | Linear, steerable | ≈ 260 × 260 mm | Yes, 4–5 states | Yes, switched | Does pattern reconfiguration beat the best fixed pattern? |

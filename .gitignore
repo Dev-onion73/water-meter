@@ -55,3 +55,4 @@ Context/model-context/
 # Any .dump directory anywhere in the project is a local archive of superseded
 # or unused material. It is never published.
 .dump/
+Context/A0-DATA-SHEET.pdf

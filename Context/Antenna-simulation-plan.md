@@ -45,7 +45,7 @@ These are decisions, not open questions. Everything downstream assumes them.
 | Test order | 865 → 866 → 867 MHz | Decision |
 | Reference frequency for modelling | 865 MHz | Decision, start of the band |
 | Radio | SX1262, single RF path | Existing hardware |
-| Reference antenna | Commercial whip, 2.85 dBi (LWC-868-RD-RA-SMA-PLUG-02) | Existing hardware |
+| Reference antenna | Commercial whip, 2.2 dBi (LWC-868-RD-RA-SMA-PLUG-02) | Existing hardware |
 | Substrate for designs | Default FR4, 1.6 mm | Design-level decision |
 | Antenna location | Inside the pit | Design intent |
 | Cable routing | Through the pit by any means | Decision; not a constraint |
@@ -74,7 +74,7 @@ dry soil 200.1 mm, wet soil 63.3 mm.
 
 | ID | Candidate | Practical size at 865 MHz | Enters S1 now? |
 |---|---|---|---|
-| A0 | Commercial whip, 2.85 dBi | 87 mm radiator; ground ≥ 90 mm radius | **Yes** — characterised, not optimised |
+| A0 | Commercial whip, 2.2 dBi (datasheet) | 210 mm, 5/8-wave, base loading coil; ground 120 x 120 mm (assumed) | **Yes** — modelled to datasheet |
 | A1 | Fixed LP patch, mounted facing the roof (boresight +z) | patch ≈ 105 × 82 mm; ground ≥ 210 × 165 mm | **Yes** |
 | A2 | Fixed CP patch (truncated corner or dual feed) | A1 footprint + 10–15 %; same ground class | **Yes** |
 | A3 | 4-state switched parasitic array (ESPAR) | ≈ 300 × 300 mm incl. ground | No — deferred |
