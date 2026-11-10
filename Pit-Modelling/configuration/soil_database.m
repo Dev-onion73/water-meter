@@ -5,8 +5,15 @@
 % project assumptions, not measured samples from any test site. The surrounding
 % domain is one of the conditions the penetration study varies, so the
 % numbers must stay replaceable without touching geometry code.
+%
+%   db = soil_database()            % C1 surround uses standard concrete
+%   db = soil_database('wet')       % C1 surround uses wet concrete
 
-function db = soil_database()
+function db = soil_database(concreteCase)
+
+    if nargin < 1 || isempty(concreteCase)
+        concreteCase = 'std';
+    end
 
     db = struct('key', {}, 'name', {}, 'em', {}, 'provenance', {}, 'scenario', {});
 
@@ -20,12 +27,25 @@ function db = soil_database()
         'Generic wet-soil scenario, not a measured sample.');
 
     % Concrete surround: the whole domain around the pit is concrete rather
-    % than soil, for example a pit cast into a larger concrete mass. The
-    % electromagnetic values are the same concrete estimates used for the pit
-    % walls, but the medium keeps its own identity so the structural concrete
-    % volume checks stay separate.
-    db(end+1) = make('C1', 'Concrete surround', 5.3, 0.029, ...
-        'Entire surrounding domain modelled as concrete, not soil.');
+    % than soil, for example a pit cast into a larger concrete mass. The EM
+    % values follow the same moisture scenario as the pit concrete, but the
+    % medium keeps its own identity so the structural concrete volume checks
+    % stay separate.
+    cdb = concrete_database();
+    switch lower(char(concreteCase))
+        case {'dry', 'c-d'}, idx = 1;
+        case {'std', 'c-n'}, idx = 2;
+        case {'wet', 'c-w'}, idx = 3;
+        otherwise
+            error('soil_database:case', 'Unknown concrete case "%s".', ...
+                concreteCase);
+    end
+    c = cdb(idx);
+
+    db(end+1) = make('C1', 'Concrete surround', ...
+        c.em.epsilon_r, c.em.conductivity, ...
+        ['Entire surrounding domain modelled as concrete, not soil; ' ...
+         'moisture scenario "' c.key '" (' c.name ').']);
 end
 
 function s = make(key, name, epsr, sigma, notes)
@@ -37,7 +57,7 @@ function s = make(key, name, epsr, sigma, notes)
     s.em.epsilon_r    = epsr;
     s.em.conductivity = sigma;
     s.em.relative_mu  = 1.0;
-    s.em.frequency    = 868e6;
+    s.em.frequency    = 865e6;
 
     s.provenance.source     = 'assumption';
     s.provenance.confidence = 'low';

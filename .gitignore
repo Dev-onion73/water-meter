@@ -56,3 +56,10 @@ Context/model-context/
 # or unused material. It is never published.
 .dump/
 Context/A0-DATA-SHEET.pdf
+
+# ---------------------------------------------------------------------------
+# S2 sample-run large local artefacts
+# ---------------------------------------------------------------------------
+Antenna-Modelling/results/S2-sample-run/meshes/
+Antenna-Modelling/results/S2-sample-run/data/*/tier*_E_slice_*.csv
+Antenna-Modelling/results/S2-sample-run/data/*/tier*_E_3d_points.csv

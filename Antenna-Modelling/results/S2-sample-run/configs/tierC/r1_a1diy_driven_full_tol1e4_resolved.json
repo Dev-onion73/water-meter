@@ -1,0 +1,233 @@
+{
+  "Boundaries": {
+    "Absorbing": {
+      "Attributes": [
+        100
+      ],
+      "Order": 1
+    },
+    "PEC": {
+      "Attributes": [
+        101,
+        102
+      ]
+    },
+    "SurfaceCurrent": [
+      {
+        "Attributes": [
+          103
+        ],
+        "Direction": "+Z",
+        "Index": 1
+      }
+    ]
+  },
+  "Domains": {
+    "Materials": [
+      {
+        "Attributes": [
+          1
+        ],
+        "Conductivity": 0.035,
+        "LondonDepth": 0.0,
+        "LossTan": 0.0,
+        "Permeability": 1,
+        "Permittivity": 15
+      },
+      {
+        "Attributes": [
+          2
+        ],
+        "Conductivity": 0,
+        "LondonDepth": 0.0,
+        "LossTan": 0.0,
+        "Permeability": 1,
+        "Permittivity": 1
+      },
+      {
+        "Attributes": [
+          3
+        ],
+        "Conductivity": 0.056,
+        "LondonDepth": 0.0,
+        "LossTan": 0.0,
+        "Permeability": 1,
+        "Permittivity": 6.6
+      },
+      {
+        "Attributes": [
+          4
+        ],
+        "Conductivity": 0.056,
+        "LondonDepth": 0.0,
+        "LossTan": 0.0,
+        "Permeability": 1,
+        "Permittivity": 6.6
+      },
+      {
+        "Attributes": [
+          5
+        ],
+        "Conductivity": 5.05e-05,
+        "LondonDepth": 0.0,
+        "LossTan": 0.0,
+        "Permeability": 1,
+        "Permittivity": 1.05
+      }
+    ],
+    "Postprocessing": {
+      "Probe": [
+        {
+          "Center": [
+            0.3,
+            0.225,
+            0.1
+          ],
+          "Index": 1
+        },
+        {
+          "Center": [
+            0.3,
+            0.225,
+            0.45
+          ],
+          "Index": 2
+        },
+        {
+          "Center": [
+            0.3,
+            0.225,
+            0.49
+          ],
+          "Index": 3
+        },
+        {
+          "Center": [
+            0.3,
+            0.225,
+            0.7
+          ],
+          "Index": 4
+        },
+        {
+          "Center": [
+            0.3,
+            0.225,
+            0.85
+          ],
+          "Index": 5
+        },
+        {
+          "Center": [
+            0.45,
+            0.225,
+            0.7
+          ],
+          "Index": 6
+        }
+      ]
+    }
+  },
+  "Model": {
+    "AddInterfaceBoundaryElements": true,
+    "CleanUnusedElements": true,
+    "CrackDisplacementFactor": 1e-12,
+    "ExportPrerefinedMesh": false,
+    "L0": 1,
+    "MakeHexahedral": false,
+    "MakeSimplex": false,
+    "Mesh": "r1_a1diy.msh",
+    "RefineCrackElements": true,
+    "Refinement": {
+      "MaxIts": 0,
+      "MaxNCLevels": 1,
+      "MaxSize": 0,
+      "MaximumImbalance": 1.1,
+      "Nonconformal": true,
+      "SaveAdaptIterations": true,
+      "SaveAdaptMesh": false,
+      "SerialUniformLevels": 0,
+      "Tol": 0.01,
+      "UniformLevels": 0,
+      "UpdateFraction": 0.7
+    },
+    "RemoveCurvature": false,
+    "ReorderElements": false,
+    "ReorientTetMesh": false
+  },
+  "Problem": {
+    "Output": "postpro_full_tol1e4",
+    "OutputFormats": {
+      "GridFunction": false,
+      "Paraview": true
+    },
+    "Type": "Driven",
+    "Verbose": 1
+  },
+  "Solver": {
+    "Device": "CPU",
+    "Driven": {
+      "AdaptiveCircuitSynthesis": false,
+      "AdaptiveCircuitSynthesisDomainOrthogonalization": "Energy",
+      "AdaptiveConvergenceMemory": 2,
+      "AdaptiveGSOrthogonalization": "CGS2",
+      "AdaptiveMaxSamples": 20,
+      "AdaptiveTol": 0.0,
+      "Restart": 1,
+      "Samples": [
+        {
+          "Freq": [
+            0.865
+          ],
+          "SaveStep": 1,
+          "Type": "Point"
+        }
+      ]
+    },
+    "Linear": {
+      "AMGAggressiveCoarsening": false,
+      "AMSMaxIts": 1,
+      "AMSSingularOperator": false,
+      "AMSVectorInterpolation": false,
+      "ColumnOrdering": "Default",
+      "ComplexCoarseSolve": false,
+      "DivFreeMaxIts": 1000,
+      "DivFreeTol": 1e-12,
+      "DropSmallEntries": false,
+      "EstimatorMG": false,
+      "EstimatorMaxIts": 10000,
+      "EstimatorTol": 1e-06,
+      "GSOrthogonalization": "MGS",
+      "InitialGuess": true,
+      "KSPType": "GMRES",
+      "LondonPCShift": 0.1,
+      "MGAuxiliarySmoother": true,
+      "MGCoarsenType": "Logarithmic",
+      "MGCycleIts": 2,
+      "MGMaxLevels": 10,
+      "MGSmoothChebyshev4th": true,
+      "MGSmoothEigScaleMax": 1.0,
+      "MGSmoothEigScaleMin": 0.0,
+      "MGSmoothIts": 1,
+      "MGSmoothOrder": 4,
+      "MGUseMesh": true,
+      "MaxIts": 500,
+      "MaxSize": 50,
+      "PCMatReal": true,
+      "PCMatShifted": true,
+      "PCSide": "Right",
+      "ReorderingReuse": true,
+      "STRUMPACKButterflyLevels": 1,
+      "STRUMPACKCompressionTol": 0.001,
+      "STRUMPACKCompressionType": "None",
+      "STRUMPACKLossyPrecision": 16,
+      "SuperLU3DCommunicator": false,
+      "Tol": 0.0001,
+      "Type": "AMS"
+    },
+    "Order": 1,
+    "PartialAssemblyOrder": 1,
+    "QuadratureOrderExtra": 0,
+    "QuadratureOrderJacobian": false
+  }
+}

@@ -41,13 +41,20 @@ function scene = create_pit(pitId, soilId, opts)
     if isfield(opts, 'variant') && ~isempty(opts.variant)
         variant = cfg.roof.variant;
         if strncmp(variant, cfg.id, numel(cfg.id))
-            scene.case_name = sprintf('%s-%s', variant, cfg.soil.key);
+            name = sprintf('%s-%s', variant, cfg.soil.key);
         else
-            scene.case_name = sprintf('%s-%s-%s', cfg.id, variant, cfg.soil.key);
+            name = sprintf('%s-%s-%s', cfg.id, variant, cfg.soil.key);
         end
     else
-        scene.case_name = sprintf('%s-%s', cfg.id, cfg.soil.key);
+        name = sprintf('%s-%s', cfg.id, cfg.soil.key);
     end
+
+    % Concrete moisture scenario is part of the case identity, otherwise a wet
+    % run would overwrite the standard model files.
+    if isfield(cfg, 'concrete_case') && ~strcmp(cfg.concrete_case, 'std')
+        name = sprintf('%s-C%s', name, upper(cfg.concrete_case));
+    end
+    scene.case_name = name;
 end
 
 function c = air_cavity(cfg)
