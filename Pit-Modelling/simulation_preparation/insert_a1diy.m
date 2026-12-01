@@ -36,28 +36,41 @@ function [scene, surfs, extra] = insert_a1diy(scene, spec, opts)
     px = spec.patch(1);    py = spec.patch(2);
 
     % ---------------- geometry: foam only ----------------
+    foam_x0 = cx - px/2;
+    foam_y0 = cy - py/2;
+    foam_sx = px;
+    foam_sy = py;
+    if isfield(opts, 'foam_ground') && opts.foam_ground
+        foam_x0 = cx - gx/2;
+        foam_y0 = cy - gy/2;
+        foam_sx = gx;
+        foam_sy = gy;
+    end
+
     prov = make_provenance('assumption', 'medium', 'provisional', ...
         'A1-diy 10 mm XPS foam spacer under the patch.');
 
     foam = box_component('A1-DIY.FOAM', 'A1-diy foam spacer', 'antenna', ...
         'foam_xps', ...
-        [cx - px/2, cy - py/2, spec.ground_z], ...
-        [px, py, spec.foam_thickness], 'solid', prov);
+        [foam_x0, foam_y0, spec.ground_z], ...
+        [foam_sx, foam_sy, spec.foam_thickness], 'solid', prov);
 
     % ---------------- domain: air above grade ----------------
     b0 = scene.bounds.all;
 
-    prov_air = make_provenance('assumption', 'low', 'provisional', ...
-        ['Air block above grade for radiation. ' ...
-         'Domain truncation must follow a convergence check.']);
-
-    air_above = box_component('A1-DIY.AIR.ABOVE', 'Air above grade', ...
-        'environment', 'air', ...
-        [b0.min(1), b0.min(2), b0.max(3)], ...
-        [b0.size(1), b0.size(2), opts.air_above], 'solid', prov_air);
-
     scene.components(end+1) = foam;
-    scene.components(end+1) = air_above;
+    if opts.air_above > 0
+        prov_air = make_provenance('assumption', 'low', 'provisional', ...
+            ['Air block above grade for radiation. ' ...
+             'Domain truncation must follow a convergence check.']);
+
+        air_above = box_component('A1-DIY.AIR.ABOVE', 'Air above grade', ...
+            'environment', 'air', ...
+            [b0.min(1), b0.min(2), b0.max(3)], ...
+            [b0.size(1), b0.size(2), opts.air_above], 'solid', prov_air);
+
+        scene.components(end+1) = air_above;
+    end
     scene.bounds = scene_bounds(scene.components);
 
     % ---------------- surface definitions ----------------

@@ -1,0 +1,2 @@
+{"event": "start", "tag": "bench_threads4_n64", "n": 64, "plate_mm": 600.0, "z_load": 2200.0, "points": 1, "started_unix": 1796113513.525374}
+{"event": "point", "i": 1, "points": 1, "f": 10000.0, "il_db": 37.6130317985276, "abs_v2": 0.18016129130731498, "p_load": 7.376838837618002e-06, "re_zin": 54.558056264146146, "elapsed_unix": 1796113528.0413315}

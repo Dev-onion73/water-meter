@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antenna concept — dipole over the 316L tray</title>
+<style>
+ :root{color-scheme:dark; --bg:#0b0e12; --panel:rgba(15,20,27,.94);
+   --line:rgba(130,160,190,.24); --text:#dfe7ef; --muted:#8fa3b8;
+   --ok:#5fd39a; --warn:#ffb454; --bad:#ff6b6b; --accent:#4aa3d8}
+ *{box-sizing:border-box}
+ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--text);
+   font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+ #cv{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+ #cv.drag{cursor:grabbing}
+ .panel{position:fixed;background:var(--panel);border:1px solid var(--line);
+   border-radius:10px;backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+ #info{top:14px;left:14px;width:342px;padding:13px 15px}
+ #info h1{font-size:14px;margin:0 0 2px;font-weight:650}
+ #info .sub{color:var(--muted);font-size:11px;margin-bottom:8px;line-height:1.35}
+ #info table{width:100%;border-collapse:collapse;font-size:11.5px}
+ #info td{padding:2.5px 0;vertical-align:top}
+ #info td:first-child{color:var(--muted);width:48%;padding-right:6px}
+ #info td:last-child{color:#e6eef7}
+ #controls{top:14px;right:14px;width:224px;padding:10px 12px;display:flex;
+   flex-direction:column;gap:6px}
+ #controls h3{margin:0 0 2px;font-size:10.5px;text-transform:uppercase;
+   letter-spacing:.1em;color:#7f95ab}
+ #controls label{display:flex;align-items:center;gap:7px;font-size:12px;
+   color:#c8d5e2;cursor:pointer}
+ #controls input{accent-color:#4aa3d8}
+ #controls .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+ #controls button{flex:1 1 44%;background:#18212b;color:#d7e3ef;
+   border:1px solid var(--line);border-radius:6px;padding:5px 6px;
+   font-size:11.5px;cursor:pointer}
+ #controls button:hover{background:#1f2c38}
+ #controls input[type=range]{width:100%;accent-color:#4aa3d8}
+ #hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+   padding:6px 13px;font-size:11px;color:var(--muted);border-radius:20px}
+ #legend{position:fixed;bottom:14px;left:14px;padding:9px 12px;font-size:11px;
+   width:206px}
+ #legend div{display:flex;align-items:center;gap:7px;margin:3px 0}
+ #legend .sw{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+ #legend .lab{color:var(--muted)}
+</style></head><body>
+<canvas id="cv"></canvas>
+
+<div id="info" class="panel">
+  <h1>Antenna concept — dipole over the tray</h1>
+  <div class="sub">Printed half-wave dipole at the tag's top face, 316L tray floor as a passive reflector.</div>
+  <table id="stats"></table>
+</div>
+
+<div id="controls" class="panel">
+  <h3>Show</h3>
+  <label><input type="checkbox" data-k="tray" checked> tray + frame</label>
+  <label><input type="checkbox" data-k="bedding" checked> bedding</label>
+  <label><input type="checkbox" data-k="tag" checked> tag body</label>
+  <label><input type="checkbox" data-k="pcb" checked> PCB + dipole</label>
+  <label><input type="checkbox" data-k="boss" checked> boss + piezo</label>
+  <label><input type="checkbox" data-k="field" checked> radiation lobes</label>
+  <label><input type="checkbox" data-k="ray" checked> reflector image ray</label>
+  <label><input type="checkbox" data-k="dims" checked> dimensions</label>
+  <h3 style="margin-top:6px">Antenna height</h3>
+  <input type="range" id="hgt" min="40" max="200" value="80" step="5">
+  <div style="font-size:11px;color:#8fa3b8" id="hglab">80 mm above steel</div>
+  <h3 style="margin-top:6px">View</h3>
+  <div class="btns">
+    <button id="iso">iso</button><button id="side">side</button>
+    <button id="top">top</button><button id="reset">reset</button>
+    <button id="spin">spin</button>
+  </div>
+</div>
+
+<div id="legend" class="panel"></div>
+<div id="hint" class="panel">drag orbit · wheel zoom · R reset · slider changes antenna height</div>
+
+<script>
+/* =====================================================================
+   Antenna concept viewer — offline, single file.
+
+   Geometry from the KSP 600/600 spec:
+     clear opening 600 x 600 mm, flange 700 x 700, tray depth 80 mm,
+     frame/tray edge 6 mm, 316L.
+
+   The tag substitutes a paver block, so its antenna sits at the top of
+   the block. The steel tray floor is a PASSIVE REFLECTOR: for a horizontal
+   antenna the image current is reversed, so the array factor is
+   |2 sin(2*pi*h/lambda)| and the gain peaks at h = lambda/4 = 86.6 mm.
+
+   Everything is drawn to scale except the vertical exaggeration, which is
+   stated on screen.
+   ===================================================================== */
+
+const MM = 0.001;                       // mm -> m
+const LAMBDA = 299792458 / 865e6;       // 346.6 mm
+const LAM_MM = LAMBDA * 1e3;
+
+const SPEC = {
+  opening: 600, flange: 700, trayDepth: 80, edge: 6,
+  bedding: 30, tagH: 50, tagW: 110, tagD: 80,
+  pcbT: 1.6, bossH: 8, bossDia: 25, piezoDia: 35,
+  dipLen: 100, dipWid: 12,
+};
+
+const ZEXAG = 3.0;               // vertical exaggeration, shown on screen
+
+let antennaH = 80;               // mm above steel, adjustable
+
+// URL params: ?view=iso|side|top  &h=<mm>  -- makes a specific framing
+// linkable and testable
+const QS = new URLSearchParams(location.search);
+if (QS.has("h")) antennaH = Math.max(40, Math.min(200, parseFloat(QS.get("h"))));
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+let yaw = -0.72, pitch = 0.30, zoom = 1, spin = false, drag = false;
+let lx = 0, ly = 0, phase = 0;
+
+const show = { tray: true, bedding: true, tag: true, pcb: true,
+               boss: true, field: true, ray: true, dims: true };
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener("resize", resize); resize();
+
+/* ---------------------------------------------------------- 3D helpers */
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0]/l, v[1]/l, v[2]/l]; };
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+
+function camera() {
+  const t = [0, 0, 25];                       // look at mid-height, mm
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const d = 780 / zoom;
+  const eye = [t[0] + d*cp*Math.cos(yaw), t[1] + d*cp*Math.sin(yaw), t[2] + d*sp];
+  const F = norm(sub(t, eye)), R = norm(cross(F, [0,0,1])), U = cross(R, F);
+  return { eye, F, R, U, focal: Math.min(W, H) * 0.95 };
+}
+function project(p, C) {
+  // p in mm; z is exaggerated for drawing only
+  const q = [p[0], p[1], p[2] * ZEXAG];
+  const d = sub(q, C.eye), depth = dot(d, C.F);
+  const x = dot(d, C.R), y = dot(d, C.U);
+  const k = C.focal / Math.max(depth, 1);
+  return { x: W/2 + x*k, y: H/2 - y*k, depth };
+}
+
+/* --------------------------------------------------------- primitives */
+function quad(pts, col, alpha) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(" + col.join(",") + "," + alpha + ")";
+  ctx.fill();
+}
+function box(C, x0, y0, z0, x1, y1, z1, col, alpha) {
+  const p = (x, y, z) => project([x, y, z], C);
+  const v = [p(x0,y0,z0), p(x1,y0,z0), p(x1,y1,z0), p(x0,y1,z0),
+             p(x0,y0,z1), p(x1,y0,z1), p(x1,y1,z1), p(x0,y1,z1)];
+  const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+  // painter: draw far faces first
+  const scored = faces.map(f => ({
+    f, z: f.reduce((a, i) => a + v[i].depth, 0) / 4
+  })).sort((a, b) => b.z - a.z);
+  for (const { f } of scored) {
+    const shade = (f[0] === 4) ? 1.25 : (f[0] === 0 ? 0.72 : 0.95);
+    quad(f.map(i => v[i]),
+         col.map(c => Math.round(Math.min(255, c * shade))), alpha);
+  }
+  ctx.strokeStyle = "rgba(255,255,255,.20)";
+  ctx.lineWidth = 0.8;
+  for (const { f } of scored) {
+    ctx.beginPath();
+    ctx.moveTo(v[f[0]].x, v[f[0]].y);
+    for (let i = 1; i < f.length; i++) ctx.lineTo(v[f[i]].x, v[f[i]].y);
+    ctx.closePath(); ctx.stroke();
+  }
+}
+function label(C, p, text, colour, dx, dy) {
+  const q = project(p, C);
+  ctx.fillStyle = colour;
+  ctx.font = "11px system-ui";
+  ctx.textAlign = "left";
+  ctx.fillText(text, q.x + (dx || 6), q.y + (dy || 0));
+}
+function line(C, a, b, colour, width, dashed) {
+  const p = project(a, C), q = project(b, C);
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1;
+  if (dashed) ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+/* ------------------------------------------------------------- scene */
+function drawLobes(C, zTop) {
+  // vertical radiation pattern of a horizontal dipole over a reflector:
+  //   E(theta) proportional to 2 sin(k h sin(theta)) for the image pair
+  const k = 2 * Math.PI / LAM_MM;
+  const h = antennaH;
+  ctx.save();
+  ctx.globalAlpha = 0.30;
+  for (let i = 0; i < 120; i++) {
+    const th = (i / 120) * Math.PI;               // elevation from horizontal
+    const g = Math.abs(2 * Math.sin(k * h * Math.sin(th)));
+    const r = 70 * Math.min(g, 2) / 2 + 8;
+    // two lobes, left and right in the x-z plane
+    for (const sgn of [-1, 1]) {
+      const x = sgn * r * Math.cos(th);
+      const z = zTop + r * Math.sin(th);
+      const p = project([x, 0, z], C);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.6, 0, 6.2832);
+      ctx.fillStyle = "rgba(95,211,154,.9)";
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#10151b"); g.addColorStop(1, "#080b0f");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const C = camera();
+
+  const S = SPEC;
+  const halfFl = S.flange / 2, halfOp = S.opening / 2;
+
+  // ---------------- tray (316L), z=0 is the tray floor
+  if (show.tray) {
+    // floor: thin plate at z=0, the reflector
+    box(C, -halfOp, -halfOp, -6, halfOp, halfOp, 0, [126,142,158], 0.95);
+    // frame: a 6 mm-thick lip around the opening, plus the outer skirt.
+    // Drawn as THIN plates so the tray interior stays visible.
+    const wallH = S.trayDepth;
+    const lip = S.edge;                      // 6 mm frame edge
+    const zTop = wallH - lip;
+    // four lip strips, 6 mm wide, sitting on the flange ring
+    box(C, -halfFl, -halfFl, zTop, halfFl, -halfOp, zTop + lip, [138,152,166], 0.62);
+    box(C, -halfFl,  halfOp, zTop, halfFl,  halfFl, zTop + lip, [138,152,166], 0.62);
+    box(C, -halfFl, -halfOp, zTop, -halfOp, halfOp, zTop + lip, [138,152,166], 0.62);
+    box(C,  halfOp, -halfOp, zTop,  halfFl, halfOp, zTop + lip, [138,152,166], 0.62);
+    if (show.dims) {
+      label(C, [halfOp, -halfOp, 0], "tray floor · 316L reflector", "#8fa3b8", 8, -6);
+      label(C, [halfOp, halfOp, wallH], "frame 700 × 700", "#6f7f90", 8, 12);
+      label(C, [-halfOp, 0, wallH * 0.5], "tray depth 80 mm", "#7f95ab", -96, 0);
+    }
+  }
+
+  // ---------------- bedding (dielectric), 30 mm
+  if (show.bedding) {
+    const bw = 95, hole = S.piezoDia / 2 + 6;    // clearance around the piezo
+    const zb = S.bedding;
+    // four slabs leaving a clearance hole, so the piezo/steel contact stays visible
+    box(C, -bw, -bw, 0, bw, -hole, zb, [130,110,80], 0.34);
+    box(C, -bw,  hole, 0, bw,  bw,  zb, [130,110,80], 0.34);
+    box(C, -bw, -hole, 0, -hole, hole, zb, [130,110,80], 0.34);
+    box(C,  hole, -hole, 0,  bw,  hole, zb, [130,110,80], 0.34);
+    if (show.dims) {
+      label(C, [bw, 0, zb * 0.5], "bedding 30 mm, recessed at the piezo",
+            "#c9a877", 8, 0);
+    }
+  }
+
+  // ================= the clamp stack, floor upwards =================
+  //
+  //   z = 0           316L tray floor  (the piezo's counter-electrode)
+  //   z = 0 .. 1.2    b35 piezo        DIRECTLY on the steel
+  //   z = 1.2 .. 9.2  boss             presses the piezo down
+  //   z = 9.2 .. 50   tag body         carries the boss load up to the PCB
+  //
+  // The point of the boss is that the tag body's weight (and any preload
+  // spring) reaches the piezo THROUGH it. Without the boss the PCB would
+  // bow and the piezo would not be loaded at all.
+  const tPz = 1.2;                        // b35 brass + ceramic
+  const zPz0 = 0, zPz1 = tPz;
+  const zBoss0 = zPz1, zBoss1 = zBoss0 + S.bossH;
+
+  if (show.boss) {
+    const pr = S.piezoDia / 2, r = S.bossDia / 2;
+
+    // piezo: ON the steel, wider than the boss so the contact is visible
+    box(C, -pr, -pr, zPz0, pr, pr, zPz1, [214,140,245], 0.98);
+
+    // boss: above the piezo, centred, narrower -> the piezo rim shows around it
+    box(C, -r, -r, zBoss0, r, r, zBoss1, [176,182,192], 0.96);
+
+    if (show.dims) {
+      label(C, [pr, 0, zPz1 * 0.5],
+            "b35 piezo Ø35×1.2 mm — ON the steel", "#d9a6ff", 10, 3);
+      label(C, [r, 0, (zBoss0 + zBoss1) / 2],
+            "boss Ø25×8 mm — clamp force", "#b6c0cc", 30, -2);
+    }
+  }
+
+  // tag body sits ON the boss, so the load path is continuous
+  const tagBase = zBoss1;
+  const tagTop = antennaH;                      // antenna plane
+  if (show.tag) {
+    const w = S.tagW / 2, d = S.tagD / 2;
+    box(C, -w, -d, tagBase, w, d, tagTop - S.pcbT, [58,68,82], 0.55);
+    if (show.dims) {
+      label(C, [w, 0, (tagBase + tagTop) / 2],
+            "tag body", "#9fb0c4", 8, 0);
+    }
+  }
+
+  // ---------------- PCB + printed dipole at the top face
+  if (show.pcb) {
+    const w = S.tagW / 2, d = S.tagD / 2;
+    const z0 = tagTop - S.pcbT, z1 = tagTop;
+    box(C, -w, -d, z0, w, d, z1, [40,120,75], 0.72);
+
+    // dipole arms, along x, printed on the top face
+    const armLen = S.dipLen / 2, hw = S.dipWid / 2;
+    const gap = 2;
+    box(C, gap, -hw, z1, armLen, hw, z1 + 0.6, [235,180,80], 0.98);
+    box(C, -armLen, -hw, z1, -gap, hw, z1 + 0.6, [235,180,80], 0.98);
+    // feed gap
+    ctx.fillStyle = "#ff6b6b";
+    const fp = project([0, 0, z1 + 0.6], C);
+    ctx.beginPath(); ctx.arc(fp.x, fp.y, 2.6, 0, 6.2832); ctx.fill();
+
+    if (show.dims) {
+      label(C, [armLen, 0, z1], "dipole " + S.dipLen + " × " + S.dipWid + " mm",
+            "#e8c46a", 8, -4);
+      label(C, [0, 0, z1], "feed", "#ff9a9a", 6, 14);
+    }
+  }
+
+  // ---------------- radiation lobes
+  if (show.field) drawLobes(C, antennaH);
+
+  // ---------------- reflector image ray
+  if (show.ray) {
+    line(C, [0, 0, antennaH], [0, 0, 0], "rgba(95,211,154,.85)", 1.6, true);
+    line(C, [0, 0, 0], [0, 0, -antennaH], "rgba(95,211,154,.35)", 1.2, true);
+    label(C, [0, 0, -antennaH * 0.6], "image (reversed)", "#5fd39a", 8, 0);
+    // height dimension
+    line(C, [-S.tagW / 2 - 20, 0, 0], [-S.tagW / 2 - 20, 0, antennaH],
+         "rgba(255,180,84,.9)", 1.4);
+    label(C, [-S.tagW / 2 - 20, 0, antennaH * 0.5],
+          antennaH + " mm", "#ffb454", -42, 0);
+  }
+
+  // ---------------- on-canvas readout
+  const k = 2 * Math.PI / LAM_MM;
+  const gain = 20 * Math.log10(Math.abs(2 * Math.sin(k * antennaH)) || 1e-6);
+  const gcol = gain > 4 ? "#5fd39a" : (gain > 0 ? "#ffb454" : "#ff6b6b");
+
+  ctx.fillStyle = "rgba(11,14,18,.86)";
+  ctx.fillRect(W / 2 - 176, H - 78, 352, 46);
+  ctx.strokeStyle = "rgba(130,160,190,.35)";
+  ctx.strokeRect(W / 2 - 176, H - 78, 352, 46);
+  ctx.textAlign = "center";
+  ctx.fillStyle = gcol; ctx.font = "600 12.5px system-ui";
+  const isNull = gain < -12;
+  ctx.fillText((isNull ? "NULL — antenna is deaf here   " : "reflector gain ")
+               + (gain >= 0 ? "+" : "") + gain.toFixed(1)
+               + " dB   (h = " + antennaH + " mm, λ/4 = 86.6 mm)",
+               W / 2, H - 58);
+  ctx.fillStyle = "#8fa3b8"; ctx.font = "11px system-ui";
+  ctx.fillText("vertical ×" + ZEXAG + " exaggerated · horizontal true scale",
+               W / 2, H - 42);
+}
+
+/* ---------------------------------------------------- clamp-stack inset
+   The real piezo is 1.2 mm thick against an 86 mm height -- invisible at
+   whole-tray zoom. This inset draws the stack at its own scale so the ORDER
+   is unambiguous: steel, then piezo, then boss, then tag body.
+   Not to scale vertically; widths are proportional. */
+function drawInset() {
+  const w = 262, h = 176;
+  const x0 = W - w - 20, y0 = H - h - 96;
+
+  ctx.fillStyle = "rgba(11,14,18,.92)";
+  ctx.fillRect(x0, y0, w, h);
+  ctx.strokeStyle = "rgba(130,160,190,.35)";
+  ctx.strokeRect(x0, y0, w, h);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#8fa3b8"; ctx.font = "10.5px system-ui";
+  ctx.fillText("clamp stack (order, not scale)", x0 + 10, y0 + 15);
+
+  const cx = x0 + w / 2 + 26;
+  const baseY = y0 + h - 22;          // steel surface line
+  const pxPerMm = 0.62;               // in-plane scale for the discs
+
+  // steel
+  ctx.strokeStyle = "#7f8f9f"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x0 + 14, baseY);
+  ctx.lineTo(x0 + w - 14, baseY); ctx.stroke();
+  ctx.fillStyle = "#8fa3b8"; ctx.font = "9.5px system-ui";
+  ctx.fillText("316L floor", x0 + 14, baseY + 13);
+
+  // piezo: 35 mm wide, exaggerated thickness for visibility
+  const pzW = 35 * pxPerMm, pzH = 13;
+  ctx.fillStyle = "rgba(214,140,245,.95)";
+  ctx.fillRect(cx - pzW / 2, baseY - pzH, pzW, pzH);
+  ctx.strokeStyle = "#e3b8ff"; ctx.lineWidth = 1;
+  ctx.strokeRect(cx - pzW / 2, baseY - pzH, pzW, pzH);
+  ctx.fillStyle = "#d9a6ff"; ctx.font = "9.5px system-ui";
+  ctx.fillText("piezo Ø35", x0 + 10, baseY - pzH - 4);
+
+  // boss: 25 mm wide, above the piezo
+  const bW = 25 * pxPerMm, bH = 26;
+  ctx.fillStyle = "rgba(176,182,192,.95)";
+  ctx.fillRect(cx - bW / 2, baseY - pzH - bH, bW, bH);
+  ctx.strokeStyle = "#c8d0da"; ctx.strokeRect(cx - bW / 2, baseY - pzH - bH, bW, bH);
+  ctx.fillStyle = "#b6c0cc";
+  ctx.fillText("boss Ø25", x0 + 10, baseY - pzH - bH + 10);
+
+  // tag body above, with a downward force arrow through it
+  const tW = 60, tH = 26;
+  ctx.fillStyle = "rgba(58,68,82,.85)";
+  ctx.fillRect(cx - tW / 2, baseY - pzH - bH - tH, tW, tH);
+  ctx.strokeStyle = "rgba(150,170,190,.6)";
+  ctx.strokeRect(cx - tW / 2, baseY - pzH - bH - tH, tW, tH);
+  ctx.fillStyle = "#9fb0c4";
+  ctx.fillText("tag body", x0 + 10, baseY - pzH - bH - tH + 12);
+
+  // force arrow, top to the steel
+  const topY = baseY - pzH - bH - tH - 12;
+  ctx.strokeStyle = "#ffb454"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx, baseY - 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY - 1);
+  ctx.lineTo(cx - 4, baseY - 9); ctx.lineTo(cx + 4, baseY - 9);
+  ctx.closePath(); ctx.fillStyle = "#ffb454"; ctx.fill();
+
+  ctx.fillStyle = "#ffb454"; ctx.font = "9.5px system-ui";
+  ctx.fillText("~100 kgf", cx + 8, topY + 10);
+}
+
+function loop() {
+  if (spin) { yaw += 0.005; phase += 0.03; }
+  draw();
+  if (show.boss) drawInset();
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ----------------------------------------------------------- controls */
+cv.addEventListener("pointerdown", e => {
+  drag = true; lx = e.clientX; ly = e.clientY; cv.classList.add("drag");
+});
+addEventListener("pointerup", () => { drag = false; cv.classList.remove("drag"); });
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  yaw -= (e.clientX - lx) * 0.006;
+  pitch += (e.clientY - ly) * 0.005;
+  pitch = Math.max(-0.2, Math.min(1.45, pitch));
+  lx = e.clientX; ly = e.clientY;
+});
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom *= Math.exp(-e.deltaY * 0.0012);
+  zoom = Math.max(0.25, Math.min(5, zoom));
+}, { passive: false });
+
+document.querySelectorAll("#controls input[data-k]").forEach(inp => {
+  inp.onchange = () => { show[inp.dataset.k] = inp.checked; };
+});
+const hgt = document.getElementById("hgt");
+const hglab = document.getElementById("hglab");
+hgt.value = String(antennaH);
+hglab.textContent = antennaH + " mm above steel";
+hgt.oninput = () => {
+  antennaH = parseFloat(hgt.value);
+  hglab.textContent = antennaH + " mm above steel";
+};
+
+function applyView(v) {
+  if (v === "side") { yaw = -Math.PI / 2; pitch = 0.05; }
+  else if (v === "top") { yaw = 0; pitch = 1.44; }
+  else { yaw = -0.72; pitch = 0.30; }
+}
+document.getElementById("iso").onclick = () => applyView("iso");
+document.getElementById("side").onclick = () => applyView("side");
+document.getElementById("top").onclick = () => applyView("top");
+if (QS.has("view")) applyView(QS.get("view"));
+document.getElementById("reset").onclick = () => {
+  yaw = -0.72; pitch = 0.30; zoom = 1; spin = false;
+  antennaH = 80; hgt.value = 80; hglab.textContent = "80 mm above steel";
+};
+document.getElementById("spin").onclick = () => { spin = !spin; };
+addEventListener("keydown", e => {
+  if (e.key === "r" || e.key === "R") document.getElementById("reset").click();
+});
+
+/* ------------------------------------------------------------- panel */
+const kk = 2 * Math.PI / LAM_MM;
+function stats() {
+  const gain = 20 * Math.log10(Math.abs(2 * Math.sin(kk * antennaH)) || 1e-6);
+  return {
+    "opening": "600 × 600 mm",
+    "flange": "700 × 700 mm",
+    "tray depth": "80 mm",
+    "material": "316L stainless",
+    "λ at 865 MHz": LAM_MM.toFixed(0) + " mm",
+    "antenna": "printed dipole 100 × 12 mm",
+    "height": antennaH + " mm  (" + (antennaH / LAM_MM).toFixed(3) + " λ)",
+    "reflector gain": (gain >= 0 ? "+" : "") + gain.toFixed(1) + " dB",
+    "λ/4 optimum": "86.6 mm",
+    "λ/2 null": "173 mm — avoid",
+    "boss": "Ø25 × 8 mm, clamps piezo",
+  };
+}
+function refreshPanel() {
+  document.getElementById("stats").innerHTML =
+    Object.entries(stats()).map(([k, v]) =>
+      "<tr><td>" + k + "</td><td>" + v + "</td></tr>").join("");
+  document.getElementById("legend").innerHTML = [
+    ["#70808f", "316L tray / reflector"],
+    ["#826e50", "bedding (dielectric)"],
+    ["#3c4856", "tag body"],
+    ["#28784b", "PCB"],
+    ["#ebb450", "dipole arms"],
+    ["#be78eb", "b35 piezo (clamped)"],
+    ["#aab4c0", "boss (clamp force)"],
+    ["#5fd39a", "radiation lobes"],
+  ].map(([c, t]) =>
+    '<div><span class="sw" style="background:' + c + '"></span>' +
+    '<span class="lab">' + t + "</span></div>").join("");
+}
+const _draw = draw;
+draw = function () { _draw(); };
+setInterval(refreshPanel, 250);
+refreshPanel();
+</script>
+</body></html>

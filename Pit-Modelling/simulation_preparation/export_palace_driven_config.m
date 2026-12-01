@@ -54,7 +54,7 @@ function export_palace_driven_config(path, grid, materials, opts)
     end
 
     % ---------------- surface tags ----------------
-    [pec_tags, sc_tags, flux_tags] = surface_tags(opts);
+    [pec_tags, sc_tags, flux_tags, lumped_tags] = surface_tags(opts);
 
     % ---------------- config ----------------
     cfg.Problem.Type = 'Driven';
@@ -82,12 +82,41 @@ function export_palace_driven_config(path, grid, materials, opts)
         cfg.Boundaries.PEC.Attributes = num2cell(pec_tags);
     end
 
+    % Lossy metal as a surface impedance: Palace takes Rs in Ohm/sq per
+    % attribute group. Needed when the conductor is far thinner than one cell.
+    if isfield(opts, 'impedance') && ~isempty(opts.impedance)
+        imp = struct();
+        imp.Attributes = num2cell(opts.impedance.attributes);
+        imp.Rs = opts.impedance.Rs;
+        imp.Ls = 0.0;
+        imp.Cs = 0.0;
+        cfg.Boundaries.Impedance = {imp};
+    end
+
     if ~isempty(sc_tags)
         sc = struct();
         sc.Index = 1;
         sc.Attributes = num2cell(sc_tags);
-        sc.Direction = '+Z';
+        if isfield(opts, 'sc_direction') && ~isempty(opts.sc_direction)
+            sc.Direction = opts.sc_direction;
+        else
+            sc.Direction = '+Z';
+        end
         cfg.Boundaries.SurfaceCurrent = {sc};
+    end
+
+    if ~isempty(lumped_tags)
+        lp = struct();
+        lp.Index = 1;
+        lp.Attributes = num2cell(lumped_tags);
+        lp.R = 50.0;
+        if isfield(opts, 'lumped_direction') && ~isempty(opts.lumped_direction)
+            lp.Direction = opts.lumped_direction;
+        else
+            lp.Direction = '+R';
+        end
+        lp.Excitation = 1;
+        cfg.Boundaries.LumpedPort = {lp};
     end
 
     if strcmpi(opts.post, 'full')
@@ -144,7 +173,7 @@ function lin = apply_solver(lin, s)
     fields = {'Type', 'KSPType', 'Tol', 'MaxIts', 'MaxSize', ...
               'PCMatReal', 'PCMatShifted', 'ComplexCoarseSolve', ...
               'MGMaxLevels', 'MGCycleIts', 'AMSMaxIts', ...
-              'MGAuxiliarySmoother', 'InitialGuess'};
+              'MGAuxiliarySmoother', 'InitialGuess', 'PCSide'};
     for k = 1:numel(fields)
         f = fields{k};
         if isfield(s, f) && ~isempty(s.(f))
@@ -176,28 +205,34 @@ function m = lookup_material(materials, key)
     m = materials(idx);
 end
 
-function [pec, sc, flux] = surface_tags(opts)
+function [pec, sc, flux, lumped] = surface_tags(opts)
 
     pec = [101 102];
-    sc = 103;
+    sc = [];
     flux = 104;
+    lumped = [];
 
     if ~isfield(opts, 'surfaces') || isempty(opts.surfaces)
         return;
     end
 
-    pec = [];  sc = [];  flux = [];
+    pec = [];  sc = [];  flux = [];  lumped = [];
     for s = 1:numel(opts.surfaces)
         su = opts.surfaces(s);
         switch lower(su.role)
-            case 'pec',            pec(end+1) = su.tag; %#ok<AGROW>
-            case 'surfacecurrent', sc(end+1) = su.tag;  %#ok<AGROW>
-            case 'flux',           flux(end+1) = su.tag; %#ok<AGROW>
+            case 'pec',            pec(end+1) = su.tag;    %#ok<AGROW>
+            case 'surfacecurrent', sc(end+1) = su.tag;     %#ok<AGROW>
+            case 'lumpedport',     lumped(end+1) = su.tag; %#ok<AGROW>
+            case 'flux',           flux(end+1) = su.tag;   %#ok<AGROW>
         end
     end
     if isempty(pec),  pec = 101; end
-    if isempty(sc),   sc = 103; end
     if isempty(flux), flux = 104; end
+
+    pec = unique(pec);
+    sc = unique(sc);
+    flux = unique(flux);
+    lumped = unique(lumped);
 end
 
 function c = probe_centres(opts)

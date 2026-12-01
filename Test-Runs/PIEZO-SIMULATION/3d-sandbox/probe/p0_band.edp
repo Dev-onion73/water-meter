@@ -1,0 +1,25 @@
+load "msh3"
+real R=0.050; real rp=0.007; real r2=0.020;
+int nb=3; int nt=32;
+real[int] br=[0.,rp,r2,R];
+int[int] bnr=[4,3,5];
+border Sym1(t=0,1){ x=0.; y=0.; label=0; }
+mesh[int] bands(nb);
+for(int i=0;i<nb;i++){
+  real ra=br[i], rb=br[i+1];
+  border e1(t=0,1){ x=ra+(rb-ra)*t; y=0; label=1; }
+  border e2(t=0,pi/2){ x=rb*cos(t); y=rb*sin(t); label=(i==nb-1)?3:4; }
+  border e3(t=0,1){ x=0; y=rb-(rb-ra)*t; label=2; }
+  string s = "";
+  if(i==0){
+    bands[i] = buildmesh(e1(bnr[i])+e2(nt)+e3(bnr[i]));
+  } else {
+    border e4(t=pi/2,0){ x=ra*cos(t); y=ra*sin(t); label=4; }
+    bands[i] = buildmesh(e1(bnr[i])+e2(nt)+e3(bnr[i])+e4(nt));
+  }
+  cout << "|| band " << i << " nv=" << bands[i].nv << " nt=" << bands[i].nt << " area=" << bands[i].area
+       << " ana=" << pi*(rb*rb-ra*ra)/4 << " rel=" << (bands[i].area-pi*(rb*rb-ra*ra)/4)/(pi*(rb*rb-ra*ra)/4) << endl;
+}
+real asum=0; for(int i=0;i<nb;i++) asum+=bands[i].area;
+cout << "|| sum band area=" << asum << " quarter=" << pi*R*R/4 << " rel=" << (asum-pi*R*R/4)/(pi*R*R/4) << endl;
+cout << "|| DONE" << endl;

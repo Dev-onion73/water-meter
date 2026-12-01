@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Through-thickness stack — cross-section</title>
+<style>
+ :root{color-scheme:dark} *{box-sizing:border-box}
+ html,body{margin:0;height:100%;background:#0b0e12;overflow:hidden;color:#dfe7ef;
+   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+ #cv{position:fixed;inset:0;width:100%;height:100%;cursor:grab} #cv.drag{cursor:grabbing}
+ .panel{position:fixed;background:rgba(15,20,27,.94);border:1px solid rgba(130,160,190,.22);
+   border-radius:10px;backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+ #info{top:14px;left:14px;width:352px;padding:14px 16px}
+ #info h1{font-size:15px;margin:0 0 2px;font-weight:650}
+ #info .sub{color:#8fa3b8;font-size:11.5px;margin-bottom:9px}
+ #info table{width:100%;border-collapse:collapse;font-size:12px}
+ #info td{padding:3px 0;vertical-align:top}
+ #info td:first-child{color:#8fa3b8;width:47%}
+ #info td:last-child{color:#e6eef7}
+ #controls{top:14px;right:14px;width:196px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+ #controls h3{margin:0 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7f95ab}
+ #controls label{display:flex;align-items:center;gap:7px;font-size:12px;color:#c8d5e2;cursor:pointer}
+ #controls input{accent-color:#4aa3d8}
+ #controls .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+ #controls button{flex:1 1 44%;background:#18212b;color:#d7e3ef;border:1px solid rgba(130,160,190,.25);
+   border-radius:6px;padding:5px 6px;font-size:11.5px;cursor:pointer}
+ #controls button:hover{background:#1f2c38}
+ #hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:6px 12px;
+   font-size:11.5px;color:#8fa3b8;border-radius:20px}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="info" class="panel">
+ <h1>Through-thickness stack</h1>
+ <div class="sub">TX below · RX above · coaxial · 6 mm 316L · cross-section, z exaggerated</div>
+ <table id="stats"></table>
+</div>
+<div id="controls" class="panel">
+ <h3>Show</h3>
+ <label><input type="checkbox" data-layer="dim" checked> dimensions</label>
+ <label><input type="checkbox" data-layer="field" checked> field / wave path</label>
+ <label><input type="checkbox" data-layer="electrode" checked> electrode polarity</label>
+ <label><input type="checkbox" data-layer="exag" checked> z exaggerated (label)</label>
+ <h3>View</h3>
+ <div class="btns">
+  <button id="zoomIn">zoom +</button><button id="zoomOut">zoom −</button>
+  <button id="reset">reset</button><button id="spin">spin</button>
+ </div>
+</div>
+<div id="hint" class="panel">drag pan &middot; wheel zoom &middot; R reset</div>
+<script>
+/* ------------------------------------------------------------------
+   A layer stack cannot be drawn true-scale in one image: the plate is
+   6 mm, the brass 0.42 mm and the plate radius 300 mm against a 17.5 mm
+   patch. So this is a CROSS-SECTION with the vertical axis exaggerated
+   by ZEXAG. Horizontal is true scale. Every thickness printed on screen
+   is the real one; only the drawing is stretched.
+   ------------------------------------------------------------------ */
+const T=0.006, tBrass=0.00042, tPzt=0.00069;
+const Rpatch=0.035;            // half-width shown (patch 35 mm across)
+const Rcer=0.025;
+// Drop-in deformation + 0.42 mm brass vs 6 mm steel: at x14 the brass layer
+// is 5.9 px against the plate's 84 px. That is proportionally correct but the
+// thin layers become unsamplable. x6 keeps the stack proportional AND legible.
+const ZEXAG=6;                 // drawing exaggeration, stated on screen
+
+const zTXc0=-(tBrass+tPzt), zTXc1=-tBrass, zTXb1=0;
+const zRXb0=T, zRXc0=T+tBrass, zRXc1=T+tBrass+tPzt;
+
+const LAYERS=[
+ {z0:zTXc0,z1:zTXc1,r:Rcer,  c:[186,120,235],n:"TX ceramic 0.69 mm"},
+ {z0:zTXc1,z1:zTXb1,r:Rpatch,c:[206,150,72], n:"TX brass 0.42 mm"},
+ {z0:zTXb1,z1:zRXb0,r:Rpatch,c:[112,128,143],n:"316L 6.00 mm"},
+ {z0:zRXb0,z1:zRXc0,r:Rpatch,c:[206,150,72], n:"RX brass 0.42 mm"},
+ {z0:zRXc0,z1:zRXc1,r:Rcer,  c:[186,120,235],n:"RX ceramic 0.69 mm"}
+];
+
+const STATS={
+ "plate":"316L · 6.00 mm",
+ "TX stack":"ceramic 0.69 + brass 0.42 → plate",
+ "RX stack":"plate → brass 0.42 + ceramic 0.69",
+ "footprint":"brass 35 mm · ceramic 25 mm",
+ "lateral offset":"0 mm (coaxial)",
+ "λ longitudinal":"555 mm @ 10 kHz",
+ "plate / λ":"0.011 — quasi-static",
+ "interface T":"ceramic/brass 0.995 · brass/steel 0.997",
+ "interface loss":"0.07 dB both sides",
+ "transducer loss":"32.4 dB  (k² = 0.024, ×2)"
+};
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,zoom=1,panX=0,panY=0,spin=false,drag=false,lx=0,ly=0;
+const show={dim:true,field:true,electrode:true,exag:true};
+
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+ ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+
+// world (m) -> screen. x is true scale, z is exaggerated.
+function scale(){return Math.min(W*0.62/(2*Rpatch*1.6), H*0.52/((zRXc1-zTXc0)*ZEXAG*1.9))*zoom;}
+function toX(x){const s=scale();return W/2+panX+x*s;}
+function toY(z){const s=scale();return H/2+panY-(z-(zTXc0+zRXc1)/2)*s*ZEXAG;}
+
+let phase=0;
+function draw(){
+ const s=scale();
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10151b');g.addColorStop(1,'#080b0f');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+ // ---- layers as rectangles (cross-section through the axis) ----
+ for(const L of LAYERS){
+  const y0=toY(L.z1),y1=toY(L.z0);          // z1 is higher -> smaller y
+  const x0=toX(-L.r),x1=toX(L.r);
+  const grad=ctx.createLinearGradient(x0,0,x1,0);
+  grad.addColorStop(0,'rgba('+L.c.map(v=>Math.round(v*0.62)).join(',')+',1)');
+  grad.addColorStop(0.45,'rgba('+L.c.join(',')+',1)');
+  grad.addColorStop(1,'rgba('+L.c.map(v=>Math.round(v*0.62)).join(',')+',1)');
+  ctx.fillStyle=grad;ctx.fillRect(x0,y0,x1-x0,y1-y0);
+  ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=1;
+  ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+
+  // label to the right of the layer
+  if(show.dim){
+   const ly2=(y0+y1)/2;
+   ctx.strokeStyle='rgba(143,163,184,0.5)';ctx.setLineDash([3,3]);
+   ctx.beginPath();ctx.moveTo(x1,ly2);ctx.lineTo(x1+26,ly2);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#c8d5e2';ctx.font='12px system-ui';ctx.textAlign='left';
+   ctx.fillText(L.n,x1+30,ly2+4);
+  }
+ }
+
+ // ---- electrode polarity ----
+ if(show.electrode){
+  const marks=[
+   {z:zTXc1,lab:'TX +  (driven)',c:'#ffd166'},
+   {z:zRXc1,lab:'RX  (loaded)',c:'#ffd166'},
+  ];
+  for(const m of marks){
+   const y=toY(m.z),x0=toX(-Rcer),x1=toX(Rcer);
+   ctx.strokeStyle=m.c;ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+  }
+  // shared ground plane
+  const yT=toY(T);
+  ctx.strokeStyle='#5fd39a';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(toX(-Rpatch),yT);ctx.lineTo(toX(Rpatch),yT);ctx.stroke();
+  ctx.font='11px system-ui';ctx.textAlign='center';
+  const gt='shared ground · plate steel';
+  const gw=ctx.measureText(gt).width+14;
+  ctx.fillStyle='rgba(11,14,18,0.82)';
+  ctx.fillRect((toX(0))-gw/2,yT-16,gw,15);
+  ctx.fillStyle='#5fd39a';
+  ctx.fillText(gt,toX(0),yT-5);
+ }
+
+ // ---- field / wave path: vertical coaxial lines ----
+ if(show.field){
+  const n=5;
+  for(let i=0;i<n;i++){
+   const x=-Rcer+ (2*Rcer)*i/(n-1);
+   const yy0=toY(zTXc0), yy1=toY(zRXc1);
+   const ph=phase+i*0.6;
+   const a=0.22+0.20*Math.sin(ph);
+   ctx.beginPath();ctx.moveTo(toX(x),yy0);ctx.lineTo(toX(x),yy1);
+   ctx.strokeStyle='rgba(95,211,154,'+a.toFixed(3)+')';ctx.lineWidth=1.4;ctx.stroke();
+  }
+  // travelling wave glyph
+  const yMid=(toY(zTXc0)+toY(zRXc1))/2;
+  const x0=toX(-Rcer),x1=toX(Rcer);
+  ctx.beginPath();
+  for(let px=x0;px<=x1;px+=2){
+   const t=(px-x0)/(x1-x0);
+   const yy=yMid+Math.sin(t*6.283185*1.5-phase)*7;
+   px===x0?ctx.moveTo(px,yy):ctx.lineTo(px,yy);
+  }
+  ctx.strokeStyle='rgba(95,211,154,0.85)';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle='#5fd39a';ctx.font='11px system-ui';ctx.textAlign='center';
+  ctx.fillText('stress wave through 6 mm',(x0+x1)/2,yMid+26);
+ }
+
+ // ---- CRITICAL: overlay stating the model does not do this ----
+ const bw=Math.min(560,W-40);
+ const bx=(W-bw)/2, by=H-84;
+ ctx.fillStyle='rgba(255,180,84,0.10)';ctx.fillRect(bx,by,bw,54);
+ ctx.strokeStyle='rgba(255,180,84,0.55)';ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,54);
+ ctx.fillStyle='#ffb454';ctx.font='12px system-ui';ctx.textAlign='center';
+ ctx.fillText('The FEM in this sandbox does NOT simulate this stack.',W/2,by+21);
+ ctx.fillStyle='#c8d5e2';ctx.font='11.5px system-ui';
+ ctx.fillText('It places both transducers on the same face, 200 mm apart.',W/2,by+40);
+
+ // exaggeration note
+ if(show.exag){
+  ctx.fillStyle='rgba(143,163,184,0.9)';ctx.font='11.5px system-ui';ctx.textAlign='left';
+  ctx.fillText('vertical ×'+ZEXAG+' exaggerated · horizontal true scale',18,H-18);
+ }
+}
+
+function loop(){if(spin)phase+=0.05;draw();requestAnimationFrame(loop);}
+loop();
+
+cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.classList.add('drag');});
+addEventListener('pointerup',()=>{drag=false;cv.classList.remove('drag');});
+addEventListener('pointermove',e=>{if(!drag)return;
+ panX+=e.clientX-lx;panY+=e.clientY-ly;lx=e.clientX;ly=e.clientY;});
+cv.addEventListener('wheel',e=>{e.preventDefault();
+ zoom*=Math.exp(-e.deltaY*0.0012);zoom=Math.max(0.25,Math.min(6,zoom));},{passive:false});
+
+document.getElementById('zoomIn').onclick=()=>{zoom*=1.25;};
+document.getElementById('zoomOut').onclick=()=>{zoom/=1.25;};
+document.getElementById('reset').onclick=()=>{zoom=1;panX=0;panY=0;
+ for(const k in show)show[k]=true;
+ document.querySelectorAll('#controls input[data-layer]').forEach(i=>i.checked=true);};
+document.getElementById('spin').onclick=()=>{spin=!spin;};
+addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')document.getElementById('reset').click();});
+document.querySelectorAll('#controls input[data-layer]').forEach(i=>{
+ i.onchange=()=>{show[i.dataset.layer]=i.checked;};});
+
+document.getElementById('stats').innerHTML=Object.entries(STATS)
+ .map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('');
+</script>
+</body></html>

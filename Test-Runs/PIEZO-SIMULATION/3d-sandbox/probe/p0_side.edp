@@ -1,0 +1,39 @@
+load "msh3"
+real R=0.050, rp=0.007, T=0.006;
+int nt=32, nrIn=8, nrOut=14, nz=6;
+border a1(t=0,1){ x=rp*t; y=0; label=1; }
+border a2(t=0,pi/2){ x=rp*cos(t); y=rp*sin(t); label=4; }
+border a3(t=0,1){ x=0; y=rp*(1-t); label=2; }
+mesh Bin = buildmesh(a1(nrIn)+a2(nt)+a3(nrIn));
+border b1(t=0,1){ x=rp+(R-rp)*t; y=0; label=1; }
+border b2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=3; }
+border b3(t=0,1){ x=0; y=R-(R-rp)*t; label=2; }
+border b4(t=pi/2,0){ x=rp*cos(t); y=rp*sin(t); label=4; }
+mesh Bout = buildmesh(b1(nrOut)+b2(nt)+b3(nrOut)+b4(nt));
+mesh Bfull = Bin + Bout;
+cout << "|| Bin area=" << Bin.area << " Bout=" << Bout.area << " Bfull=" << Bfull.area
+     << " ana=" << pi*R*R/4 << " rel=" << (Bfull.area-pi*R*R/4)/(pi*R*R/4) << endl;
+int non=0,nm=0;
+for(int i=0;i<Bin.nv;i++){ real d=abs(sqrt(Bin(i).x^2+Bin(i).y^2)-rp); if(d<1e-12){ non++;
+  int f=0; for(int j=0;j<Bout.nv;j++){ if(abs(Bout(j).x-Bin(i).x)<1e-15 && abs(Bout(j).y-Bin(i).y)<1e-15){f=1;break;} } nm+=f; } }
+cout << "|| Bin arc nodes=" << non << " found in Bout=" << nm << endl;
+int[int] ru=[0,7]; int[int] rd=[0,8]; int[int] rmi=[1,1,2,2,3,3,4,4];
+int[int] ru1=[0,271]; int[int] rd1=[0,281]; int[int] ru2=[0,272]; int[int] rd2=[0,282];
+mesh3 Sin  = buildlayers(Bin,  nz, zbound=[0.,T], labelmid=rmi, reffaceup=ru1, reffacelow=rd1);
+mesh3 Sout = buildlayers(Bout, nz, zbound=[0.,T], labelmid=rmi, reffaceup=ru2, reffacelow=rd2);
+mesh3 Sp = Sin + Sout;
+fespace Q1(Sp,P1); Q1 one=1.;
+real vol=int3d(Sp)(one);
+cout << "|| plate vol=" << vol << " ana=" << pi*R*R/4*T << " rel=" << (vol-pi*R*R/4*T)/(pi*R*R/4*T) << endl;
+real a271=int2d(Sp,271)(one), a272=int2d(Sp,272)(one);
+cout << "|| top disc(271)=" << a271 << " ana=" << pi*rp*rp/4 << " rel=" << (a271-pi*rp*rp/4)/(pi*rp*rp/4) << endl;
+cout << "|| top ann(272)=" << a272 << " ana=" << pi*(R*R-rp*rp)/4 << " rel=" << (a272-pi*(R*R-rp*rp)/4)/(pi*(R*R-rp*rp)/4) << endl;
+real atot=0; real[int] labs(0);
+for(int i=0;i<Sp.nbe;i++){ int l=Sp.be(i).label; int f=0; for(int k=0;k<labs.n;k++) if(abs(labs[k]-l)<0.5)f=1;
+  if(!f){ labs.resize(labs.n+1); labs[labs.n-1]=l; } }
+cout << "|| boundary labels present:"; for(int k=0;k<labs.n;k++) cout << " " << labs[k]; cout << endl;
+real ab=0; for(int k=0;k<labs.n;k++) ab += int2d(Sp,int(labs[k]))(one);
+real aexp = 2*(pi*R*R/4) + (pi/2*R*T) + 2*(R*T);
+cout << "|| total boundary area=" << ab << " expected(no internal faces)=" << aexp
+     << " rel=" << (ab-aexp)/aexp << endl;
+cout << "|| DONE" << endl;

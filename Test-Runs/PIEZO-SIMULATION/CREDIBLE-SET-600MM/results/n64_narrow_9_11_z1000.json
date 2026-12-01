@@ -1,0 +1,177 @@
+{
+  "campaign": "credible-set-600mm",
+  "meta": {
+    "mesh_n": 64,
+    "z_load_ohm": 1000.0,
+    "band": "narrow_9_11",
+    "band_lo_hz": 9000.0,
+    "band_hi_hz": 11000.0,
+    "band_points": 5,
+    "blas_threads": 4,
+    "command": [
+      "/run/media/Monke/SN_data/Projects/water-meter/.venv/bin/python",
+      "tpoint.py",
+      "--candidate",
+      "b35",
+      "--plate-mm",
+      "600",
+      "--n",
+      "64",
+      "--nz",
+      "4",
+      "--q",
+      "30",
+      "--z-load",
+      "1000.0",
+      "--vin",
+      "15",
+      "--support",
+      "clamped",
+      "--mem-gb",
+      "8.0",
+      "--band",
+      "9000.0",
+      "11000.0",
+      "5",
+      "--tag",
+      "credible600_narrow_9_11_n64",
+      "--progress-file",
+      "/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/CREDIBLE-SET-600MM/logs/progress_n64_narrow_9_11_z1000.jsonl"
+    ],
+    "started_utc": "2026-12-01T09:06:47.545984+00:00",
+    "finished_utc": "2026-12-01T09:07:59.071664+00:00",
+    "wall_s": 71.52539671400154,
+    "peak_rss_gb": 2.0965843200683594,
+    "returncode": 0,
+    "error": null
+  },
+  "result": {
+    "tag": "credible600_narrow_9_11_n64",
+    "candidate": "b35",
+    "n": 64,
+    "nz": 4,
+    "q": 30.0,
+    "patch_mm": 35.0,
+    "cer_mm": 25.0,
+    "t_pzt_mm": 0.8013300878604285,
+    "area_ratio": 1.9599999999999997,
+    "t_brass_mm": 0.42,
+    "plate_mm": 600.0,
+    "plate_t_mm": 6.0,
+    "z_load": 1000.0,
+    "vin": 15.0,
+    "support": "clamped",
+    "nhex": 16424,
+    "nv": 21193,
+    "dof_u": 63579,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "geometry": "coaxial through-thickness",
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 2.01e-16"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "brass volume",
+        "pass": true,
+        "detail": "1.029000e-06 vs 1.029000e-06"
+      },
+      {
+        "name": "ceramic volume",
+        "pass": true,
+        "detail": "1.001663e-06 vs 1.001663e-06"
+      },
+      {
+        "name": "both faces populated",
+        "pass": true,
+        "detail": "faces = ['bottom', 'top']"
+      },
+      {
+        "name": "coaxial pair present",
+        "pass": true,
+        "detail": "1 bottom, 1 top"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "21193/21193"
+      }
+    ],
+    "mesh_ok": true,
+    "ok": true,
+    "rows": [
+      {
+        "f": 9000.0,
+        "abs_v2": 0.02538776265855334,
+        "p_load": 3.222692464035177e-07,
+        "p_in": 0.03824352592042573,
+        "il_db": 50.743390623758344,
+        "re_zin": 32.09452042569222,
+        "abs_zin": 2941.6743695150285,
+        "phase_deg": -89.37487402800852
+      },
+      {
+        "f": 9500.0,
+        "abs_v2": 0.07444108492661905,
+        "p_load": 2.770737562526055e-06,
+        "p_in": 0.04049543695458915,
+        "il_db": 41.64810697038534,
+        "re_zin": 26.183143103807915,
+        "abs_zin": 2778.0907791205086,
+        "phase_deg": -89.4599867591953
+      },
+      {
+        "f": 10000.0,
+        "abs_v2": 0.09999482239800817,
+        "p_load": 4.9994822532045975e-06,
+        "p_in": 0.04257830325191211,
+        "il_db": 39.30263319692203,
+        "re_zin": 54.84727959668836,
+        "abs_zin": 2642.1907734180986,
+        "phase_deg": -88.81055395319085
+      },
+      {
+        "f": 10500.0,
+        "abs_v2": 0.0554547207680667,
+        "p_load": 1.537613027732124e-06,
+        "p_in": 0.044467552312895675,
+        "il_db": 44.61196174666955,
+        "re_zin": 35.725527683198294,
+        "abs_zin": 2529.9346185819804,
+        "phase_deg": -89.1908921375445
+      },
+      {
+        "f": 11000.0,
+        "abs_v2": 0.04646471863152802,
+        "p_load": 1.0794850387535336e-06,
+        "p_in": 0.04668317595667633,
+        "il_db": 46.35943766806457,
+        "re_zin": 22.349077041609593,
+        "abs_zin": 2409.861747718365,
+        "phase_deg": -89.46863086734893
+      }
+    ],
+    "v2_mean": 0.060348621876555056,
+    "v2_min": 0.02538776265855334,
+    "v2_max": 0.09999482239800817,
+    "p_load_mean": 2.1419174257239656e-06,
+    "il_mean": 44.53310604115997,
+    "il_min": 39.30263319692203,
+    "il_max": 50.743390623758344,
+    "re_zin_min": 22.349077041609593,
+    "abs_zin_mean": 2660.3504576707965,
+    "phase_deg_mean": -89.2609875490576
+  }
+}

@@ -29,7 +29,7 @@ function mcfg = pit_config(pitId, soilId, opts)
         error('pit_config:pitId', 'Unknown pit id "%s".', pitId);
     end
 
-    soils = soil_database(concrete_case(opts));
+    soils = soil_database(option_case(opts, 'surround_concrete'));
     soilIdx = find(strcmp({soils.key}, soilId), 1);
     if isempty(soilIdx)
         error('pit_config:soilId', 'Unknown soil id "%s".', soilId);
@@ -42,16 +42,48 @@ function mcfg = pit_config(pitId, soilId, opts)
     end
 
     mcfg = normalize(raw);
+
+    if isfield(opts, 'metal_lid') && ~isempty(opts.metal_lid) && logical(opts.metal_lid)
+        mcfg = apply_metal_lid(mcfg);
+    end
+
     mcfg.soil_domain = mcfg.soil;
     mcfg.soil = soil_as_material(soils(soilIdx));
     mcfg.soil_key = soils(soilIdx).key;
     mcfg.soil_scenario = soils(soilIdx).scenario;
-    mcfg.concrete_case = concrete_case(opts);
+    mcfg.surround_concrete_case = option_case(opts, 'surround_concrete');
+    mcfg.concrete_case = option_case(opts, 'pit_concrete');
     mcfg.material_db = material_database(mcfg.concrete_case);
     cdb = concrete_database();
     cidx = find(strcmp({cdb.key}, concrete_key(mcfg.concrete_case)), 1);
     mcfg.concrete_profile = cdb(cidx).profile;
     mcfg.expect = expectations(mcfg);
+end
+
+function m = apply_metal_lid(m)
+
+    m.cover.material = 'steel_mild_lid';
+
+    if strcmp(m.roof.type, 'assembly')
+        m.roof.variant = 'R2-04-metal';
+        m.roof.paver.thickness = 0;
+        m.roof.paver.coverage = 'none';
+        m.roof.lid_base_thickness = 0;
+    else
+        m.cover.thickness = 0.006;
+        m.cover.clearance = 0.002;
+        m.cover.position = 'flush';
+        m.cover.panels = 1;
+        m.mm.cover.thickness_mm = 6;
+        m.mm.cover.clearance_mm = 2;
+    end
+
+    p.field = 'metal_lid';
+    p.source = 'assumption';
+    p.confidence = 'medium';
+    p.status = 'provisional';
+    p.notes = '6 mm mild steel lid with 2 mm seating clearance; R2-04 paver layer removed.';
+    m.provenance(end+1) = p;
 end
 
 function k = concrete_key(c)
@@ -65,16 +97,23 @@ function k = concrete_key(c)
     end
 end
 
-function c = concrete_case(opts)
-
-    if isfield(opts, 'concrete') && ~isempty(opts.concrete)
+function c = option_case(opts, field)
+% Case for one concrete role. New independent fields fall back to the
+% legacy opts.concrete, then to std, preserving existing callers.
+    if isfield(opts, field) && ~isempty(opts.(field))
+        c = lower(char(opts.(field)));
+    elseif isfield(opts, 'concrete') && ~isempty(opts.concrete)
         c = lower(char(opts.concrete));
     else
         c = 'std';
     end
 
-    if ~any(strcmp(c, {'dry', 'std', 'wet'}))
-        error('pit_config:concrete', 'Unknown concrete case "%s".', c);
+    switch c
+        case {'dry', 'c-d'}, c = 'dry';
+        case {'std', 'c-n'}, c = 'std';
+        case {'wet', 'c-w'}, c = 'wet';
+        otherwise
+            error('pit_config:concrete', 'Unknown concrete case "%s".', c);
     end
 end
 

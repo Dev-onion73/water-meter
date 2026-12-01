@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>b35 through-metal transceiver — system design</title>
+<style>
+ :root{color-scheme:dark; --bg:#0b0e12; --panel:rgba(15,20,27,.94);
+   --line:rgba(130,160,190,.24); --text:#dfe7ef; --muted:#8fa3b8;
+   --ok:#5fd39a; --warn:#ffb454; --bad:#ff6b6b; --accent:#4aa3d8}
+ *{box-sizing:border-box}
+ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--text);
+   font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+ #cv{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+ #cv.drag{cursor:grabbing}
+ .panel{position:fixed;background:var(--panel);border:1px solid var(--line);
+   border-radius:10px;backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+ #info{top:14px;left:14px;width:330px;padding:13px 15px}
+ #info h1{font-size:14px;margin:0 0 2px;font-weight:650}
+ #info .sub{color:var(--muted);font-size:11px;margin-bottom:8px;line-height:1.35}
+ #info table{width:100%;border-collapse:collapse;font-size:11.5px}
+ #info td{padding:2.5px 0;vertical-align:top}
+ #info td:first-child{color:var(--muted);width:47%;padding-right:6px}
+ #info td:last-child{color:#e6eef7}
+ #scenes{top:14px;right:14px;width:206px;padding:10px 12px;display:flex;
+   flex-direction:column;gap:6px}
+ #scenes h3{margin:0 0 2px;font-size:10.5px;text-transform:uppercase;
+   letter-spacing:.1em;color:#7f95ab}
+ #scenes button{width:100%;background:#18212b;color:var(--muted);border:1px solid var(--line);
+   border-radius:7px;padding:7px 9px;font-size:12px;cursor:pointer;text-align:left}
+ #scenes button.on{background:#1b2531;color:var(--text);border-color:#4f6a86}
+ #scenes button:hover{background:#1f2c38}
+ #scenes .row{display:flex;gap:6px}
+ #scenes .row button{flex:1}
+ #hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+   padding:6px 13px;font-size:11px;color:var(--muted);border-radius:20px}
+ #legend{position:fixed;bottom:14px;left:14px;padding:9px 12px;font-size:11px;width:198px}
+ #legend div{display:flex;align-items:center;gap:7px;margin:3px 0}
+ #legend .sw{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+ #legend .lab{color:var(--muted)}
+</style></head><body>
+<canvas id="cv"></canvas>
+
+<div id="info" class="panel">
+  <h1 id="ttl">Through-thickness stack</h1>
+  <div class="sub" id="sub"></div>
+  <table id="stats"></table>
+</div>
+
+<div id="scenes" class="panel">
+  <h3>Scene</h3>
+  <button data-s="stack" class="on">1 · stack</button>
+  <button data-s="chain">2 · signal chain</button>
+  <button data-s="energy">3 · energy flow</button>
+  <h3 style="margin-top:8px">View</h3>
+  <div class="row"><button id="iso">iso</button><button id="front">front</button></div>
+  <div class="row"><button id="top">top</button><button id="reset">reset</button></div>
+  <div class="row"><button id="spin">spin</button></div>
+</div>
+
+<div id="legend" class="panel"></div>
+<div id="hint" class="panel">drag orbit · wheel zoom · R reset</div>
+
+<script>
+/* =====================================================================
+   b35 through-metal transceiver — offline 3D-ish canvas views.
+
+   Three scenes:
+     1 stack   the physical layer stack, cross-section, z exaggerated
+     2 chain   circuit topology as a spatial signal-flow diagram
+     3 energy  the power chain, drawn to scale in dB
+
+   All numbers are the measured simulation values at 30 Vpp drive unless
+   a label says otherwise. Nothing here is bench-validated.
+   ===================================================================== */
+
+const num = v => (v >= 100 ? v.toFixed(0) : v.toFixed(2));
+
+const METRIC = {
+  IL_resistive_dB: 35.5,
+  IL_tuned_dB: 21.2,
+  Z_mag: 2429,
+  phase: -88.7,
+  v2_resistive_mV: 21.4,
+  v2_tuned_V: 3.75,
+  // scaled from the stored 1 V runs by x15 (voltage) and x225 (power)
+  p_tx_real_mW: 1.05,
+  p_tx_apparent_mVA: 54.4,
+  p_delivered_uW: 33.9,
+  v2_bandmean_mV: 320.6,
+  il_ratio_of_means: 32.1,
+  steel_dB: 0.07,
+  reactive_dB: 20.4,
+  convert_dB: 11.7,
+  L_tune_mH: 31.7,
+  C_piezo_nF: 8,
+  buffer_mF: 4.7,
+  lora_mJ: 7.5,
+  header_uJ: 35,
+};
+
+/* ---------------------------------------------------------------- geometry */
+const T = 0.006, tBrass = 0.00042, tPzt = 0.000801;
+const Rplate = 0.0175, Rcer = 0.0125;
+const ZEXAG = 6;
+
+const zTXc0 = -(tBrass + tPzt), zTXc1 = -tBrass, zTXb1 = 0;
+const zRXb0 = T, zRXc0 = T + tBrass, zRXc1 = T + tBrass + tPzt;
+
+const LAYERS = [
+  {z0: zTXc0, z1: zTXc1, r: Rcer,   c: [186,120,235], n: "TX ceramic", t: "0.801 mm"},
+  {z0: zTXc1, z1: zTXb1, r: Rplate, c: [206,150,72],  n: "TX brass",   t: "0.42 mm"},
+  {z0: zTXb1, z1: zRXb0, r: Rplate, c: [112,128,143], n: "316L",       t: "6.00 mm"},
+  {z0: zRXb0, z1: zRXc0, r: Rplate, c: [206,150,72],  n: "RX brass",   t: "0.42 mm"},
+  {z0: zRXc0, z1: zRXc1, r: Rcer,    c: [186,120,235], n: "RX ceramic", t: "0.801 mm"},
+];
+
+const SCENES = {
+  stack: {
+    title: "Through-thickness stack",
+    sub: "b35 coaxial, opposite faces, 6 mm 316L. Vertical axis exaggerated ×" + ZEXAG + ".",
+    stats: {
+      "candidate": "b35 · 35 mm plate, 25 mm element",
+      "ceramic": "0.801 mm (derived from 8 nF)",
+      "brass": "0.42 mm",
+      "steel": "6.00 mm, shared ground",
+      "separation": "0 mm lateral (coaxial)",
+      "λ longitudinal": "555 mm at 10 kHz",
+      "plate / λ": "0.011 — quasi-static",
+      "interface loss": "0.07 dB (both faces)",
+      "coupling note": "bulk PZT-4 assumed — not measured",
+    },
+    legend: [["#be78eb","ceramic (active)"],["#ce9648","brass 0.42 mm"],
+             ["#70808f","316L 6 mm"],["#5fd39a","electrodes / ground"]],
+  },
+  chain: {
+    title: "Signal chain",
+    sub: "Piezo carries signal only. RX is cold until the header wakes it.",
+    stats: {
+      "TX drive": "H-bridge 1–3 V + 31.7 mH series L",
+      "resonant gain": "≈188× at the receiver",
+      "IL (mean of ratios)": num(METRIC.IL_resistive_dB) + " dB",
+      "IL (ratio of means)": num(METRIC.il_ratio_of_means) + " dB",
+      "IL, tuned": num(METRIC.IL_tuned_dB) + " dB",
+      "RX, tuned": METRIC.v2_tuned_V.toFixed(2) + " V amplitude",
+      "ACK": "reflect-modulation (unverified)",
+      "rectifier": "Schottky bridge — 3.75 V clears it",
+      "wake latch": "battery disconnected until woken",
+    },
+    legend: [["#4aa3d8","transmit"],["#5fd39a","through the plate"],
+             ["#be78eb","receive"],["#ffb454","system lever"]],
+  },
+  energy: {
+    title: "Energy flow",
+    sub: "Where the drive power goes. Bars are to scale in dB.",
+    stats: {
+      "apparent (VA)": METRIC.p_tx_apparent_mVA + " mVA",
+      "real absorbed": METRIC.p_tx_real_mW.toFixed(2) + " mW",
+      "at the receiver": METRIC.p_delivered_uW.toFixed(1) + " µW",
+      "reactive loss": num(METRIC.reactive_dB) + " dB",
+      "conversion loss": num(METRIC.convert_dB) + " dB",
+      "steel loss": METRIC.steel_dB + " dB",
+      "V2 (band mean)": METRIC.v2_bandmean_mV.toFixed(0) + " mV",
+      "LoRa per burst": METRIC.lora_mJ + " mJ  ← dominant",
+      "buffer cap": METRIC.buffer_mF + " mF",
+    },
+    legend: [["#ff6b6b","lost"],["#ffb454","recoverable"],
+             ["#5fd39a","delivered"]],
+  },
+};
+
+/* ------------------------------------------------------------------- state */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+let yaw = 0.72, pitch = 0.30, dist = 1.0, zoom = 1, panX = 0, panY = 0;
+let scene = "stack", spin = false, drag = false, lx = 0, ly = 0, phase = 0;
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener("resize", resize); resize();
+
+/* ------------------------------------------------------------- 3D helpers */
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0]/l, v[1]/l, v[2]/l]; };
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+
+function camera(target, d) {
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const eye = [target[0] + d*cp*Math.cos(yaw),
+               target[1] + d*cp*Math.sin(yaw),
+               target[2] + d*sp];
+  const F = norm(sub(target, eye)), R = norm(cross(F, [0,0,1])), U = cross(R, F);
+  return { eye, F, R, U, focal: Math.min(W, H) * 0.95 };
+}
+function project(p, C) {
+  const d = sub(p, C.eye), depth = dot(d, C.F);
+  const x = dot(d, C.R), y = dot(d, C.U);
+  const k = C.focal / Math.max(depth, 0.02);
+  return { x: W/2 + panX + x*k, y: H/2 + panY - y*k, depth };
+}
+
+/* ------------------------------------------------------- SCENE 1: stack */
+function drawStack() {
+  const s = Math.min(W*0.55/(2*Rplate*1.9), H*0.55/((zRXc1-zTXc0)*ZEXAG*2.0)) * zoom;
+  const cx = W/2, cy = H/2;
+  const toX = x => cx + x*s;
+  const toY = z => cy - (z - (zTXc0+zRXc1)/2) * s * ZEXAG;
+
+  // vertical exaggeration marker
+  ctx.fillStyle = "rgba(143,163,184,.75)";
+  ctx.font = "11px system-ui"; ctx.textAlign = "left";
+  ctx.fillText("vertical ×" + ZEXAG + " · horizontal true scale", 18, H-72);
+
+  // layers
+  for (const L of LAYERS) {
+    const y0 = toY(L.z1), y1 = toY(L.z0);
+    const x0 = toX(-L.r), x1 = toX(L.r);
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    const dim = L.c.map(v => Math.round(v*0.6)).join(",");
+    g.addColorStop(0, "rgba(" + dim + ",1)");
+    g.addColorStop(0.45, "rgba(" + L.c.join(",") + ",1)");
+    g.addColorStop(1, "rgba(" + dim + ",1)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, y0, x1-x0, y1-y0);
+    ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.lineWidth = 1;
+    ctx.strokeRect(x0, y0, x1-x0, y1-y0);
+
+    // dimension leader
+    const ly = (y0+y1)/2;
+    ctx.strokeStyle = "rgba(143,163,184,.45)"; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x1+26, ly); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#c8d5e2"; ctx.font = "11.5px system-ui"; ctx.textAlign = "left";
+    const tall = (y1 - y0) > 24;
+    if (tall) {
+      ctx.fillText(L.n, x1+30, ly+3);
+      ctx.fillStyle = "#8fa3b8";
+      ctx.fillText(L.t, x1+30, ly+16);
+    } else {
+      // one line only, vertically centred on the leader
+      ctx.fillText(L.n + "  " + L.t, x1+30, ly+4);
+    }
+  }
+
+  // electrodes
+  ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2.4;
+  for (const z of [zTXc1, zRXc1]) {
+    const y = toY(z);
+    ctx.beginPath(); ctx.moveTo(toX(-Rcer), y); ctx.lineTo(toX(Rcer), y); ctx.stroke();
+  }
+  // shared ground
+  const yg = toY(T*0.5);
+  ctx.strokeStyle = "#5fd39a"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(toX(-Rplate), yg); ctx.lineTo(toX(Rplate), yg); ctx.stroke();
+  ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  const gt = "shared ground · plate steel";
+  const gw = ctx.measureText(gt).width + 14;
+  ctx.fillStyle = "rgba(11,14,18,.85)";
+  ctx.fillRect(cx - gw/2, yg - 17, gw, 15);
+  ctx.fillStyle = "#5fd39a"; ctx.fillText(gt, cx, yg - 6);
+
+  // coaxial annotation
+  ctx.strokeStyle = "rgba(255,180,84,.55)"; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
+  const yTop = toY(zRXc1 + 0.0006), yBot = toY(zTXc0 - 0.0006);
+  ctx.beginPath(); ctx.moveTo(cx, yTop); ctx.lineTo(cx, yBot); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#ffb454"; ctx.font = "11px system-ui";
+  ctx.fillText("coaxial · 0 mm lateral offset", cx, toY(zTXc0) + 72);
+
+  // labels
+  ctx.fillStyle = "#d9a6ff"; ctx.font = "12px system-ui";
+  ctx.fillText("RX  (receives)", cx, toY(zRXc1) - 34);
+  ctx.fillStyle = "#9fd6ff";
+  ctx.fillText("TX  (drives)", cx, toY(zTXc0) + 40);
+}
+
+/* ------------------------------------------------ SCENE 2: signal chain */
+function drawChain() {
+  const cx = W / 2, cy = H / 2;
+
+  // Two rows, TX above the plate and RX below it. Layout is computed from the
+  // available width so nothing overflows at any window size.
+  const PADL = 360;      // info panel 330 + margin
+  const PADR = 228;      // scene panel 206 + margin
+  const usable = Math.max(420, W - PADL - PADR);
+  const left = PADL;
+  const cols = 4;
+  const gapc = 26;
+  // 4 TX boxes must fit in 3 columns' worth of width
+  const bw = Math.min(150, (usable - gapc * 3) / 3.4);
+  const bh = 42;
+  const colX = i => left + i * (bw + gapc);
+
+  const plateY0 = cy - 44, plateY1 = cy + 44;
+  const plateX0 = colX(3) - bw * 0.42;
+  const plateX1 = Math.min(plateX0 + bw * 0.62, W - PADR - 10);
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function box(x, y, w, h, col, title, body) {
+    ctx.fillStyle = "rgba(22,30,39,.94)";
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+    roundRect(x, y, w, h, 7);
+    ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = col; ctx.font = "600 11.5px system-ui";
+    ctx.fillText(title, x + w / 2, y + h / 2 - 3);
+    ctx.fillStyle = "#8fa3b8"; ctx.font = "10.5px system-ui";
+    ctx.fillText(body, x + w / 2, y + h / 2 + 10);
+  }
+  function arrow(x0, y0, x1, y1, col, dashed) {
+    ctx.strokeStyle = col; ctx.lineWidth = 1.9;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - 9 * Math.cos(a - 0.42), y1 - 9 * Math.sin(a - 0.42));
+    ctx.lineTo(x1 - 9 * Math.cos(a + 0.42), y1 - 9 * Math.sin(a + 0.42));
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  }
+
+  const rowTx = cy - 150;   // TX boxes sit above
+  const rowRx = cy + 92;    // RX boxes sit below
+
+  // ---- the plate band, spanning both rows
+  const pg = ctx.createLinearGradient(plateX0, 0, plateX1, 0);
+  pg.addColorStop(0, "rgba(112,128,143,.22)");
+  pg.addColorStop(0.5, "rgba(112,128,143,.55)");
+  pg.addColorStop(1, "rgba(112,128,143,.22)");
+  ctx.fillStyle = pg;
+  ctx.fillRect(plateX0, plateY0, plateX1 - plateX0, plateY1 - plateY0);
+  ctx.strokeStyle = "rgba(150,170,190,.5)"; ctx.lineWidth = 1;
+  ctx.strokeRect(plateX0, plateY0, plateX1 - plateX0, plateY1 - plateY0);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#c8d5e2"; ctx.font = "600 12px system-ui";
+  ctx.fillText("316L · 6 mm", (plateX0 + plateX1) / 2 + 78, (plateY0 + plateY1) / 2 - 6);
+  ctx.fillStyle = "#5fd39a"; ctx.font = "11px system-ui";
+  ctx.fillText("0.07 dB", (plateX0 + plateX1) / 2, plateY1 + 16);
+
+  // ---- TX row
+  box(colX(0), rowTx, bw, bh, "#4aa3d8", "meter pack", "primary cell");
+  box(colX(1), rowTx, bw, bh, "#4aa3d8", "H-bridge", "1–3 V · 10 kHz");
+  box(colX(2), rowTx, bw, bh, "#ffb454", "31.7 mH", "series L");
+  arrow(colX(0) + bw, rowTx + bh / 2, colX(1), rowTx + bh / 2, "#4aa3d8");
+  arrow(colX(1) + bw, rowTx + bh / 2, colX(2), rowTx + bh / 2, "#4aa3d8");
+
+  // TX box -> plate: down and across
+  const txOut = colX(2) + bw;
+  arrow(txOut, rowTx + bh / 2, plateX0, rowTx + bh / 2, "#4aa3d8");
+  arrow(plateX0 + (plateX1 - plateX0) / 2, rowTx + bh / 2,
+        plateX0 + (plateX1 - plateX0) / 2, plateY0, "#4aa3d8");
+  ctx.fillStyle = "#4aa3d8"; ctx.font = "10.5px system-ui";
+  ctx.fillText("53 µJ / tx", (txOut + plateX0) / 2, rowTx + bh / 2 + 20);
+
+  // ---- through the plate
+  const midX = plateX0 + (plateX1 - plateX0) / 2;
+  ctx.strokeStyle = "#5fd39a"; ctx.lineWidth = 2.4; ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(midX, plateY0); ctx.lineTo(midX, plateY1); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ---- RX row, right to left under the plate
+  const rxY = rowRx;
+  box(plateX0, rxY, bw, bh, "#ffb454", "31.7 mH", "L_tune");
+  box(plateX0 + bw + gapc, rxY, bw, bh, "#be78eb", "rectifier", "Schottky bridge");
+  box(plateX0 + 2 * (bw + gapc), rxY, bw, bh, "#be78eb", "10 µF + latch", "battery off");
+  box(plateX0 + 2 * (bw + gapc), rxY + bh + 64, bw, bh, "#be78eb", "MCU + LoRa", "865 MHz burst");
+
+  arrow(midX, plateY1, midX, rxY, "#5fd39a");
+  arrow(midX, rxY + bh / 2, plateX0, rxY + bh / 2, "#5fd39a");
+  arrow(plateX0 + bw, rxY + bh / 2, plateX0 + bw + gapc, rxY + bh / 2, "#be78eb");
+  arrow(plateX0 + bw + gapc + bw, rxY + bh / 2,
+        plateX0 + 2 * (bw + gapc), rxY + bh / 2, "#be78eb");
+  arrow(plateX0 + 2 * (bw + gapc) + bw / 2, rxY + bh,
+        plateX0 + 2 * (bw + gapc) + bw / 2, rxY + bh + 64, "#be78eb");
+
+  // ---- ACK: reflect-modulated back up through the plate
+  ctx.strokeStyle = "#ffb454"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(plateX1, rxY + bh / 2);
+  ctx.lineTo(plateX1, plateY1 - 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(plateX1, plateY0 + 6);
+  ctx.lineTo(plateX1, rowTx + bh + 12);
+  ctx.lineTo(colX(2) + bw / 2, rowTx + bh + 12);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#ffb454"; ctx.font = "10.5px system-ui"; ctx.textAlign = "left";
+  ctx.fillText("reflect-mod ACK — unverified", plateX1 + 10, (plateY0 + plateY1) / 2 + 4);
+
+  // ---- headline annotation under everything
+  ctx.fillStyle = "#5fd39a"; ctx.font = "600 12.5px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("tuned −" + num(METRIC.IL_tuned_dB) + " dB  ·  "
+    + METRIC.v2_tuned_V.toFixed(2) + " V at the receiver at 30 Vpp drive",
+    cx, rxY + bh + 130);
+}
+
+/* ------------------------------------------------ SCENE 3: energy flow */
+function drawEnergy() {
+  const cx = W/2, cy = H/2;
+  const wide = Math.min(W * 0.72, 900);
+  const x0 = cx - wide/2;
+  const barH = 34, gap = 46;
+
+  const stages = [
+    {lab: "apparent at the piezo", val: METRIC.p_tx_apparent_mVA, unit: "mVA",
+     loss: 0, col: [74,163,216]},
+    {lab: "real absorbed", val: METRIC.p_tx_real_mW, unit: "mW",
+     loss: METRIC.reactive_dB, col: [255,180,84]},
+    {lab: "at the receiver", val: METRIC.p_delivered_uW, unit: "µW",
+     loss: METRIC.convert_dB, col: [95,211,154]},
+  ];
+
+  // widths proportional to log(power) so 46 mVA -> 1.5 µW fits on one axis
+  const lmin = Math.log10(1e-6), lmax = Math.log10(1e-1);
+  const toW = v => wide * Math.max(0.06, Math.min(1,
+                        (Math.log10(v*1e-3) - lmin) / (lmax - lmin)));
+
+  let y = cy - gap*1.6;
+  for (let i = 0; i < stages.length; i++) {
+    const s = stages[i];
+    const w = toW(s.val);
+
+    // bar
+    const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+    g.addColorStop(0, "rgba(" + s.col.join(",") + ",.28)");
+    g.addColorStop(1, "rgba(" + s.col.join(",") + ",.92)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, y, w, barH);
+
+    ctx.strokeStyle = "rgba(" + s.col.join(",") + ",.9)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x0, y, w, barH);
+
+    // label left
+    ctx.fillStyle = "#c8d5e2"; ctx.font = "12px system-ui"; ctx.textAlign = "left";
+    ctx.fillText(s.lab, x0 + 8, y + barH/2 + 4);
+
+    // value right of bar
+    ctx.fillStyle = "rgba(" + s.col.join(",") + ",1)";
+    ctx.font = "600 12.5px system-ui"; ctx.textAlign = "left";
+    ctx.fillText(num(s.val) + " " + s.unit, x0 + w + 12, y + barH/2 + 4);
+
+    // loss annotation between bars
+    if (s.loss) {
+      const yy = y - gap*0.62;
+      ctx.strokeStyle = "rgba(255,107,107,.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0 + 2, yy); ctx.lineTo(x0 + 2, yy + gap*0.5);
+      ctx.stroke();
+      ctx.fillStyle = "#ff6b6b"; ctx.font = "11.5px system-ui"; ctx.textAlign = "left";
+      ctx.fillText("−" + num(s.loss) + " dB  " +
+        (i === 1 ? "reactive circulation → fix with series L" : "transducer conversion → element-limited"),
+        x0 + 12, yy + 12);
+    }
+    y += barH + gap;
+  }
+
+  // steel note
+  ctx.fillStyle = "#8fa3b8"; ctx.font = "11.5px system-ui"; ctx.textAlign = "left";
+  ctx.fillText("steel contributes only " + METRIC.steel_dB +
+    " dB — the metal is not the loss", x0, y + 14);
+
+  // LoRa comparison
+  const loraW = toW(METRIC.lora_mJ * 1e3 / 50 * 1e-3); // ~150 mW average
+  const ly = y + 52;
+  ctx.fillStyle = "rgba(255,107,107,.75)";
+  ctx.fillRect(x0, ly, wide, 26);
+  ctx.fillStyle = "#0b0e12"; ctx.font = "600 12px system-ui"; ctx.textAlign = "left";
+  ctx.fillText("LoRa burst: " + METRIC.lora_mJ + " mJ per transaction " +
+    "— dominates the battery, not the acoustic link", x0 + 10, ly + 17);
+}
+
+/* ------------------------------------------------------------------ chrome */
+let layers = {};
+function refreshPanel() {
+  const S = SCENES[scene];
+  document.getElementById("ttl").textContent = S.title;
+  document.getElementById("sub").textContent = S.sub;
+  document.getElementById("stats").innerHTML =
+    Object.entries(S.stats).map(([k, v]) =>
+      "<tr><td>" + k + "</td><td>" + v + "</td></tr>").join("");
+  document.getElementById("legend").innerHTML =
+    S.legend.map(([c, t]) =>
+      '<div><span class="sw" style="background:' + c + '"></span>' +
+      '<span class="lab">' + t + "</span></div>").join("");
+}
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#10151b"); g.addColorStop(1, "#080b0f");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  if (scene === "stack") drawStack();
+  else if (scene === "chain") drawChain();
+  else drawEnergy();
+}
+
+function loop() {
+  if (spin) { yaw += 0.006; phase += 0.04; }
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ---------------------------------------------------------------- controls */
+cv.addEventListener("pointerdown", e => {
+  drag = true; lx = e.clientX; ly = e.clientY; cv.classList.add("drag");
+});
+addEventListener("pointerup", () => { drag = false; cv.classList.remove("drag"); });
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (scene === "stack") { panX += e.clientX - lx; panY += e.clientY - ly; }
+  else { yaw -= (e.clientX - lx) * 0.006; pitch += (e.clientY - ly) * 0.005; }
+  lx = e.clientX; ly = e.clientY;
+});
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom *= Math.exp(-e.deltaY * 0.0012);
+  zoom = Math.max(0.3, Math.min(5, zoom));
+}, { passive: false });
+
+document.querySelectorAll("#scenes button[data-s]").forEach(b => {
+  b.onclick = () => {
+    scene = b.dataset.s;
+    document.querySelectorAll("#scenes button[data-s]").forEach(x =>
+      x.classList.toggle("on", x === b));
+    panX = panY = 0; zoom = 1;
+    refreshPanel();
+  };
+});
+document.getElementById("iso").onclick   = () => { yaw = 0.72; pitch = 0.30; zoom = 1; panX = panY = 0; };
+document.getElementById("front").onclick = () => { yaw = -Math.PI/2; pitch = 0.02; zoom = 1; panX = panY = 0; };
+document.getElementById("top").onclick   = () => { yaw = 0; pitch = 1.45; zoom = 1; panX = panY = 0; };
+document.getElementById("reset").onclick = () => {
+  yaw = 0.72; pitch = 0.30; zoom = 1; panX = panY = 0; spin = false;
+};
+document.getElementById("spin").onclick = () => { spin = !spin; };
+addEventListener("keydown", e => {
+  if (e.key === "r" || e.key === "R") document.getElementById("reset").click();
+  if (e.key === "1") document.querySelector('[data-s="stack"]').click();
+  if (e.key === "2") document.querySelector('[data-s="chain"]').click();
+  if (e.key === "3") document.querySelector('[data-s="energy"]').click();
+});
+
+refreshPanel();
+</script>
+</body></html>

@@ -1,0 +1,136 @@
+{
+  "pass": false,
+  "f": 10000.0,
+  "n": 60,
+  "nb": 0,
+  "thickness_tag": "6mm-assumed",
+  "material_tag": "pzt4-block-proxy",
+  "patch_mm": 40.0,
+  "rows": [
+    {
+      "f": 10000.0,
+      "vin": 1.0,
+      "z_load": 50.0,
+      "nnodes": 11263.0,
+      "nhex": 7264.0,
+      "nphi": 150.0,
+      "abs_v2": 3.3965396696582343e-07,
+      "re_zin": 3.4932820912141924,
+      "p_load": 1.1536481727562067e-15,
+      "uz_max": 1.0561113140486876e-10,
+      "n_tx": 25.0,
+      "n_rx": 25.0,
+      "n_fixed_phi": 75.0,
+      "wall_s": 46.24978542327881,
+      "mesh": "nv=11263 nhex=7264 plate=7200 pzt=64",
+      "summary": "{'L': 0.6, 'T': 0.006, 't_pzt': 0.0005, 't_brass': 0.00042, 'patch_side': 0.04, 'x_tx': 0.15, 'x_rx': 0.45, 'y_c': 0.3, 'plate_div': 60, 'bender_div': 4, 'thickness_tag': '6mm-assumed', 'material_tag': 'pzt4-block-proxy'}",
+      "v2_abs": 3.3965396696582343e-07,
+      "v2_re": -1.1438913031822364e-08,
+      "v2_im": 3.394612916729551e-07
+    },
+    {
+      "f": 10000.0,
+      "vin": 1.0,
+      "z_load": 200.0,
+      "nnodes": 11263.0,
+      "nhex": 7264.0,
+      "nphi": 150.0,
+      "abs_v2": 1.3077532768161869e-06,
+      "re_zin": 3.493282592391776,
+      "p_load": 4.275546582558686e-15,
+      "uz_max": 1.0561112756394286e-10,
+      "n_tx": 25.0,
+      "n_rx": 25.0,
+      "n_fixed_phi": 75.0,
+      "wall_s": 45.943442583084106,
+      "mesh": "nv=11263 nhex=7264 plate=7200 pzt=64",
+      "summary": "{'L': 0.6, 'T': 0.006, 't_pzt': 0.0005, 't_brass': 0.00042, 'patch_side': 0.04, 'x_tx': 0.15, 'x_rx': 0.45, 'y_c': 0.3, 'plate_div': 60, 'bender_div': 4, 'thickness_tag': '6mm-assumed', 'material_tag': 'pzt4-block-proxy'}",
+      "v2_abs": 1.3077532768161869e-06,
+      "v2_re": 2.2876217428354972e-07,
+      "v2_im": 1.287589414619636e-06
+    },
+    {
+      "f": 10000.0,
+      "vin": 1.0,
+      "z_load": 1000.0,
+      "nnodes": 11263.0,
+      "nhex": 7264.0,
+      "nphi": 150.0,
+      "abs_v2": 3.864040787746058e-06,
+      "re_zin": 3.4932825128576015,
+      "p_load": 7.465405604682588e-15,
+      "uz_max": 1.0561112654578414e-10,
+      "n_tx": 25.0,
+      "n_rx": 25.0,
+      "n_fixed_phi": 75.0,
+      "wall_s": 45.78220534324646,
+      "mesh": "nv=11263 nhex=7264 plate=7200 pzt=64",
+      "summary": "{'L': 0.6, 'T': 0.006, 't_pzt': 0.0005, 't_brass': 0.00042, 'patch_side': 0.04, 'x_tx': 0.15, 'x_rx': 0.45, 'y_c': 0.3, 'plate_div': 60, 'bender_div': 4, 'thickness_tag': '6mm-assumed', 'material_tag': 'pzt4-block-proxy'}",
+      "v2_abs": 3.864040787746058e-06,
+      "v2_re": 2.9217277422730287e-06,
+      "v2_im": 2.528698916319878e-06
+    }
+  ],
+  "checks": [
+    {
+      "name": "total volume",
+      "pass": true,
+      "detail": "rel 2.01e-16"
+    },
+    {
+      "name": "plate volume",
+      "pass": true,
+      "detail": "2.160000e-03 vs 2.160000e-03"
+    },
+    {
+      "name": "bender volume",
+      "pass": true,
+      "detail": "1.600000e-06 vs 1.600000e-06"
+    },
+    {
+      "name": "patches disjoint",
+      "pass": true,
+      "detail": "x ranges 13-17, 43-47"
+    },
+    {
+      "name": "TX bond nodes shared",
+      "pass": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "RX bond nodes shared",
+      "pass": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "nodes unique",
+      "pass": true,
+      "detail": "11263/11263"
+    },
+    {
+      "name": "no orphan nodes",
+      "pass": true,
+      "detail": "0 orphans"
+    },
+    {
+      "name": "passivity Re(Zin)>0",
+      "pass": true,
+      "detail": "3.493e+00 min"
+    },
+    {
+      "name": "finite receiver voltage",
+      "pass": true,
+      "detail": "3.397e-07 min"
+    },
+    {
+      "name": "P_load falls as load opens",
+      "pass": false,
+      "detail": "1.154e-15 -> 7.465e-15"
+    },
+    {
+      "name": "convergence V2 < 5%",
+      "pass": false,
+      "detail": "48822.53%"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "Excitations": [
+    [
+      [
+        1,
+        {
+          "CurrentDipole": [],
+          "FloquetPort": [],
+          "LumpedPort": [],
+          "SurfaceCurrent": [
+            1
+          ],
+          "WavePort": []
+        }
+      ]
+    ]
+  ],
+  "GitTag": "v0.18.1-415-ge085f9199",
+  "Problem": {
+    "DegreesOfFreedom": 4441640,
+    "MPISize": 4,
+    "MeshElements": 1454750,
+    "MultigridDegreesOfFreedom": [
+      4441640
+    ]
+  }
+}

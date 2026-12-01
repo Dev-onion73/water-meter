@@ -1,0 +1,22 @@
+Created 2026-11-06. Companion to `S1-closure.md`.
+Created 2026-11-06, revised 2026-11-07. Defines three concrete cases that span
+Created 2026-11-07. Companion to `Concrete-moisture-scenarios.md`.
+Created 2026-11-07. Companion to `Context/Pit-environment-literature-review.md`.
+Created 2026-11-07. Covers the validation ladder for the S2 environment solver,
+Created 2026-11-07. Plan: `~/.commandcode/plans/s2-exporter-bridge.md`.
+Created 2026-11-07. Runs the cavity resonance of the R1 pit and checks it against
+Created, so the mesh builder and the cell-count gate cannot drift:
+**Date:** 2026-11-09
+**Date:** 2026-11-10
+**Date:** 2026-11-11
+**Date:** 2026-11-12
+**Date:** 2026-11-13
+**Date:** 2026-11-14
+**Date:** 2026-11-18
+**Date:** 2026-11-20
+**Date:** 2026-11-23
+**Date:** 2026-11-23  
+**Date:** 2026-11-24
+**Date:** 2026-11-24 (independent re-derivation; supersedes the free-free section of
+**Date:** 2026-11-25
+**Date:** 2026-11-30

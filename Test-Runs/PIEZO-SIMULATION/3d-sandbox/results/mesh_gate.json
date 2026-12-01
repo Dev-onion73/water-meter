@@ -1,0 +1,19 @@
+{
+  "n": 100,
+  "nb": 6,
+  "pass": true,
+  "errors": [],
+  "nv_merged": 30799,
+  "nv_sum": 30897,
+  "nt": 120864,
+  "area_top": 0.36,
+  "area_top_rel": 6.93273e-13,
+  "area_bot_rel": 6.93273e-13,
+  "elec_rel": -3.51362e-15,
+  "vol": 0.00216156,
+  "vol_rel": 8.08855e-12,
+  "dof": 30799,
+  "bond_nodes": 49,
+  "bond_nodes_expected": 49,
+  "done": true
+}

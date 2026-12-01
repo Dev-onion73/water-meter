@@ -276,6 +276,7 @@ end
 function p = priority_of(key)
 
     if strcmp(key, 'foam_xps'),           p = 42;
+    elseif strcmp(key, 'ptfe'),           p = 70;
     elseif strncmp(key, 'steel_Fe500D', 12),  p = 60;
     elseif strcmp(key, 'steel_mild_lid'), p = 55;
     elseif strcmp(key, 'concrete_M30'),   p = 52;

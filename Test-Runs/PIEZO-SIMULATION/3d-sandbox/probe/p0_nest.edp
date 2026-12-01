@@ -1,0 +1,15 @@
+real R=0.050, rp=0.007; int nt=32, nrIn=8, nrOut=14;
+border o1(t=0,1){ x=R*t; y=0; label=1; }
+border o2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=3; }
+border o3(t=0,1){ x=0; y=R*(1-t); label=2; }
+border oc(t=pi/2,0,1){ x=R*cos(t); y=R*sin(t); label=0; }
+border i1(t=0,1){ x=rp*t; y=0; label=1; }
+border i2(t=0,pi/2){ x=rp*cos(t); y=rp*sin(t); label=4; }
+border i3(t=0,1){ x=0; y=rp*(1-t); label=2; }
+border ic(t=0,pi/2,1){ x=rp*cos(t); y=rp*sin(t); label=4; }
+mesh Th = buildmesh(o1(nrOut)+o2(nt)+o3(nrOut)+i1(nrIn)+i2(nt)+i3(nrIn));
+cout << "|| ONE-CALL nv=" << Th.nv << " nt=" << Th.nt << " nbe=" << Th.nbe << " area=" << Th.area
+     << " ana=" << pi*R*R/4 << " rel=" << (Th.area-pi*R*R/4)/(pi*R*R/4) << endl;
+int non=0; for(int i=0;i<Th.nv;i++){ if(abs(sqrt(Th(i).x^2+Th(i).y^2)-rp)<1e-12) non++; }
+cout << "|| nodes on r=rp: " << non << endl;
+cout << "|| DONE" << endl;

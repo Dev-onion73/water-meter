@@ -1,0 +1,37 @@
+date,stage,event,artefact,evidence_type
+2026-09-05,0-lit,Literature corpus opens (11 PDFs: LPWAN/underground/soil),Context/Lit-review/,file-mtime
+2026-09-06,0-lit,LP-Radio corpus (LoRa/LPWAN reviews),Context/Lit-review/LP-Radio-Literatures/,file-mtime
+2026-09-21,0-lit,Beam-steering / smart-antenna corpus,Context/Lit-review/Beam-steering-and-smart-antenna-Lit/,file-mtime
+2026-11-05,1-tooling,Solver stack chosen; openEMS API + pit internals documented,Context/model-context/ (4 docs),file-mtime
+2026-11-06,2-S1,S1 CLOSED: A1-diy 8.59 dBi (+6.3 dB over A0); dielectric placement is the lever,Context/Antenna/S1-closure.md,doc-header
+2026-11-06,3-S2,Four pit archetypes built; three moisture scenarios,Context/Pit/Pit-modelling.md,doc-header
+2026-11-07,3-S2,Cavity resonance validated against Palace 1-5 ppm,Context/Pit/Pit-resonance-test.md,doc-header
+2026-11-07,3-S2,Pit environment literature review: no peer-reviewed survey exists,Context/Pit/Pit-environment-literature-review.md,doc-header
+2026-11-09,3-S2,S2 ANSWER: R1 pit penalty -11.7 dB cavity-averaged,Context/.dump/05-S2-results/S2-answer-R1.md,doc-header
+2026-11-10,4-solvers,First commit "Phase-1-in-simulation-sample" (tier A/B/C Palace runs),Antenna-Modelling/results/S2-sample-run/,git
+2026-11-11,4-solvers,Passive backscatter relay REJECTED on prior art (US11271324B2 etc),Context/Lit-review/.model/passive-backscatter-lora-pit-2026/,doc-header
+2026-11-12,4-solvers,Efficiency report: in-pit 11.36% vs free-space 90.97%; pit penalty 9.04 dB,Context/efficiency-report/EFFICIENCY-REPORT.md,doc-header
+2026-11-17,4-solvers,Session handover: 82.85% was a vacuum box; 7 position-sweep cases non-converged,Context/.session/2026-11-17-full-pit-433-solve/,doc-header
+2026-11-18,4-solvers,Full-Pit-Run-433 complete: 720 meshes built (720 PASS / 18 FAIL),Test-Runs/Full-Pit-Run-433/coarse/,file-mtime
+2026-11-20,5-PIVOT1,Piezo through-metal link proposed; corpus opens (17 patents; generic link NOT novel),Test-Runs/PIEZO-SIMULATION/PLAN.md,doc-header
+2026-11-20,5-PIVOT1,Piezo prior-art corpus: US5982297A expired 2017; no water-meter piezo product,Context/Lit-review/.model/piezo-through-metal-lid-2026/,doc-header
+2026-11-22,6-piezo2D,2D axisymmetric piezo stack begins,Test-Runs/PIEZO-SIMULATION/axisym2d_dd.py,file-mtime
+2026-11-23,7-PIVOT2,PIVOT: lid redefined as KSP600/600 tray (not 6-inch plate),Test-Runs/PIEZO-SIMULATION/LID-DEFINITION.md,doc-header
+2026-11-23,7-PIVOT3,PIVOT: 10 kHz benders chosen; MHz operating point impossible for parts,Test-Runs/PIEZO-SIMULATION/6MM-RANKING.md,doc-header
+2026-11-23,7-piezo3D,3D quarter-symmetry model fails to converge to 2D (3x low),Test-Runs/PIEZO-SIMULATION/3D-STATUS.md,doc-header
+2026-11-24,7-piezo3D,Fullstack Phase 0-3: 2D exact to +0.134%; 3D FAILS (-85% vs 2D),Test-Runs/PIEZO-SIMULATION/FULLSTACK-STATUS.md,doc-header
+2026-11-24,7-PIVOT3,3D sandbox opens: PZT directly in hex mesh (isolated from parent route),Test-Runs/PIEZO-SIMULATION/3d-sandbox/README.md,doc-header
+2026-11-25,7-piezo3D,Sandbox mesh+elastic gates pass; reciprocity exact 3.6e-17,Test-Runs/PIEZO-SIMULATION/3d-sandbox/FINDINGS.md,doc-header
+2026-11-25,7-piezo3D,Convergence FAILS +48822%; diagnosed as picket fence (185 modes below 10 kHz),Test-Runs/PIEZO-SIMULATION/3d-sandbox/CONVERGENCE.md,doc-header
+2026-11-26,7-piezo3D,Q-measurement kit written with passing self-test (awaiting bench data),Test-Runs/PIEZO-SIMULATION/3d-sandbox/measurement/MEASURE-Q.md,doc-header
+2026-11-27,7-piezo3D,Band-averaged observable adopted; Q=30/100/500 all reported,Test-Runs/PIEZO-SIMULATION/3d-sandbox/results/tstudy_single.json,file-mtime
+2026-11-28,7-piezo3D,System energy budgets (tsystem/tpower): tag 10-yr capacity,Test-Runs/PIEZO-SIMULATION/3d-sandbox/results/tenergychain.json,file-mtime
+2026-11-29,8-tag,Antenna-over-plate openEMS sweep: 12 runs at 865 MHz,Test-Runs/PIEZO-SIMULATION/3d-sandbox/results/antenna_plate600_*.json,file-mtime
+2026-11-30,8-PIVOT4,Hybrid tag architecture consolidated (acoustic in / LoRa out),Context/hybrid-tag-system/CONTEXT.md,doc-header
+2026-11-30,8-tag,LID-PALACE built (1.45M cells); Palace BLOCKED (no steel surfaces),Test-Runs/LID-PALACE/,file-mtime
+2026-11-30,8-tag,Efficiency REPRODUCED 99.92% free / 99.45% plate (matched-mesh pairs archived),Context/hybrid-tag-system/results/antenna_*.json,measured-this-session
+2026-11-30,8-tag,Elevation pattern MEASURED: +5.94 dBi horizon / +11.90 dBi peak at 66 deg,Context/hybrid-tag-system/results/antenna_plate600_quick_L133_h80.json,measured-this-session
+2026-11-30,8-tag,Dielectric fill penalty MEASURED 1.3 dB (not the predicted 10 dB),Context/hybrid-tag-system/results/antenna_plate600_quick_L133_er3_h80.json,measured-this-session
+2026-11-30,8-tag,Piezo plate-size A/B: 240mm vs 600mm = 15 dB difference,results measured this session,measured-this-session
+2026-11-30,9-priorart,Tag prior-art corpus opened: architecture published by Schaechtle 2026,Context/Lit-review/.model/hybrid-tag-rx-2026/,doc-header
+2026-11-30,9-forensic,Progression map compiled,Context/progression-map/,this-report

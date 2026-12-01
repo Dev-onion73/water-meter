@@ -1,0 +1,4 @@
+candidate,peak_MHz,Zin,S21_dB,eff,note
+PZT-4_14mm,5.1,1.93-0.98j,-17.38,0.0183,reference
+atomizer_20mm_proxy,2.6,9.43+3.09j,-7.72,0.169,PZT-4 proxy
+atomizer_25mm_proxy,2.0,18.14-7.43j,-3.66,0.43,PZT-4 proxy

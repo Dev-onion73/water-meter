@@ -1,0 +1,24 @@
+load "msh3"
+real R = 0.05, T = 0.006;
+int nr = 10, nt = 16, nz = 6;
+border C1(t=0,1){ x=R*t; y=0; label=1; }
+border C2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=2; }
+border C3(t=0,1){ x=0; y=R*(1-t); label=3; }
+mesh Th2 = buildmesh(C1(nr)+C2(nt)+C3(nr));
+cout << "|| Th2 nv=" << Th2.nv << " nt=" << Th2.nt << " area=" << Th2.area
+     << " quarter-analytic=" << pi*R*R/4 << " relerr=" << (Th2.area-pi*R*R/4)/(pi*R*R/4) << endl;
+cout << "|| Th2 labels:" ; for(int i=0;i<Th2.nbe;i++) cout << " " << Th2.be(i).label; cout << endl;
+int[int] rup=[0,7], rdown=[0,8], rmid=[1,1,2,2,3,3];
+mesh3 Th = buildlayers(Th2, nz, zbound=[0.,T], labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+cout << "|| Th3 nv=" << Th.nv << " nt=" << Th.nt << endl;
+cout << "|| Th3 nbe=" << Th.nbe << " labels:";
+for(int i=0;i<Th.nbe;i++) cout << " " << Th.be(i).label; cout << endl;
+fespace Qh(Th,P1); Qh one=1.0;
+real vol = int3d(Th)(one);
+cout << "|| vol=" << vol << " slab-analytic=" << (pi*R*R/4)*T
+     << " relerr=" << (vol-(pi*R*R/4)*T)/((pi*R*R/4)*T) << endl;
+real atop = int2d(Th,7)(one), abot = int2d(Th,8)(one);
+cout << "|| A_top(label7)=" << atop << " A_bot(label8)=" << abot << " quarter=" << pi*R*R/4 << endl;
+fespace Vh(Th,[P2,P2,P2]); fespace Q2(Th,P2);
+cout << "|| P2vec ndof=" << Vh.ndof << " P2scalar ndof=" << Q2.ndof << endl;
+cout << "|| DONE" << endl;

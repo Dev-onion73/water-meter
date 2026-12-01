@@ -1,0 +1,7 @@
+case,mesh,f_MHz,V2,note
+6mm,80/40,4.7,0.3868,weak
+6mm,80/40,5.1,0.5162,near 11th harmonic
+6mm,120/60,5.1,1.2498,amplitude still rising
+6mm,160/80,5.1,1.6193,amplitude still rising
+6mm,120/60,5.28,0.4428,off-peak
+6mm,120/60,5.4,0.8699,secondary

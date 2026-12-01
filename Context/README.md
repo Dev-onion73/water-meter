@@ -4,7 +4,16 @@ Everything needed to reproduce, run and extend the LoRa pit-penetration study:
 the machines, the solvers, how they are invoked, how data flows between them,
 and where every artefact lives after the repository reorganisation.
 
-Last updated 2026-11-09.
+Last updated 2026-11-30.
+
+> **Hybrid tag system checkpoint:** see `hybrid-tag-system/CONTEXT.md`.
+> Covers the surface-mounted tag, the 316L lid as a passive reflector, the
+> credible efficiency/gain/range numbers, and the 10-year energy budget.
+> Supersedes the antenna numbers in `Antenna/` and the tables below, which
+> assume a whip in a pit rather than a tag flush with the paving.
+
+> **Session reports:** see `.session/` for dated, self-contained context
+> handovers. Latest: `.session/2026-11-17-full-pit-433-solve/00-INDEX.md`.
 
 ---
 

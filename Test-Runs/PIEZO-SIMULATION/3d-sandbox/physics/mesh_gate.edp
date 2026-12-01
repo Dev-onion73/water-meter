@@ -1,0 +1,109 @@
+// mesh_gate.edp — 600x600x6 mm 316L plate with two bonded bender patches.
+//
+// Square Cartesian geometry: no polar mesh, so no axis singularity.
+// Each bender is a separate mesh3 stacked on the plate; `+` merges the
+// coincident interface nodes, which makes the bond conforming by construction.
+//
+// Labels
+//   plate :  top 10, bottom 11, sides 12
+//   bender:  top 21, bottom 20 (= bonded face), sides 22
+//
+// Run:  FreeFem++ -nw mesh_gate.edp -L 0.6 -n 100 -nb 6
+
+load "msh3"
+
+// Parameters come from a generated file: this FreeFEM build has no getARGV.idp.
+include "mesh_params.idp"
+
+int  nz   = 2;   // plate layers through thickness
+int  nzb  = 2;   // bender layers
+
+// ---- plate: full square, mesh lines forced at the bender footprint ----
+// Build the y=0 border with breaks at x1-ab, x1+ab, x2-ab, x2+ab.
+// Easier and robust: build the full square, then the bender sits on top of
+// whatever elements are there and we rely on node merging only where nodes
+// coincide. To guarantee coincidence the bender footprint must align with
+// grid lines, so we choose its half-width as an integer multiple of the
+// plate spacing and snap x1/x2 the same way.
+real h    = L / n;
+int  kb   = max(1, int(round(ab / h)));
+real abq  = kb * h;                    // snapped half-width
+int  i1   = max(kb, int(round(x1 / h)));
+int  i2   = min(n - kb, int(round(x2 / h)));
+real x1q  = i1 * h;
+real x2q  = i2 * h;
+cout << "|| snapped ab=" << abq << " x1=" << x1q << " x2=" << x2q
+     << " h=" << h << endl;
+
+mesh Th2 = square(n, n, [L*x, L*y]);
+
+// Force grid lines exactly at the bender boundaries by adding a background
+// grid: square() above already gives a uniform grid, and snapping guarantees
+// the bender corners are grid nodes.
+int[int] rmid = [1,12, 2,12, 3,12, 4,12];
+int[int] rup  = [0,10];
+int[int] rdown= [0,11];
+mesh3 Plate = buildlayers(Th2, nz, zbound=[0., T],
+    labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+
+// ---- bender patches ----
+real ycen = L / 2.;
+int  jy   = int(round(ycen / h));
+real yq   = jy * h;
+
+mesh3 Bend1, Bend2;
+{
+  int[int] bmid1 = [1,22, 2,22, 3,22, 4,22];
+  int[int] bup1  = [0,21];
+  int[int] bdown1= [0,20];
+  mesh B1 = square(nb, nb, [x1q + abq*(2*x-1), yq + abq*(2*y-1)]);
+  Bend1 = buildlayers(B1, nzb, zbound=[T, T+tb],
+      labelmid=bmid1, reffaceup=bup1, reffacelow=bdown1);
+
+  int[int] bmid2 = [1,32, 2,32, 3,32, 4,32];
+  int[int] bup2  = [0,31];
+  int[int] bdown2= [0,30];
+  mesh B2 = square(nb, nb, [x2q + abq*(2*x-1), yq + abq*(2*y-1)]);
+  Bend2 = buildlayers(B2, nzb, zbound=[T, T+tb],
+      labelmid=bmid2, reffaceup=bup2, reffacelow=bdown2);
+}
+
+int nvp = Plate.nv, nv1 = Bend1.nv, nv2 = Bend2.nv;
+mesh3 Th = Plate + Bend1 + Bend2;
+cout << "|| parts nv: " << nvp << " " << nv1 << " " << nv2
+     << "  merged nv=" << Th.nv << " (sum=" << nvp+nv1+nv2 << ")"
+     << " nt=" << Th.nt << endl;
+
+fespace Q1(Th,P1); Q1 one = 1.;
+
+real Atop = int2d(Th,10)(one);
+real Abot = int2d(Th,11)(one);
+real Ae21 = int2d(Th,21)(one);
+real Ae20 = int2d(Th,20)(one);
+real Ab    = (2*abq)^2;
+real V     = int3d(Th)(one);
+real Vana = L*L*T + 2*Ab*tb;
+
+cout << "|| area top=" << Atop << " expect=" << L*L
+     << " rel=" << (Atop - L*L)/(L*L) << endl;
+cout << "|| area bot=" << Abot << " expect=" << L*L
+     << " rel=" << (Abot - L*L)/(L*L) << endl;
+cout << "|| elec b1 top=" << Ae21 << " bot=" << Ae20
+     << " expect=" << Ab << " rel=" << (Ae21-Ab)/Ab << endl;
+cout << "|| patch areas equal (both benders): "
+     << Ae21 << " vs " << int2d(Th,31)(one) << endl;
+cout << "|| volume=" << V << " expect=" << Vana
+     << " rel=" << (V - Vana)/Vana << endl;
+cout << "|| dof P1=" << Q1.ndof << endl;
+
+// how many nodes lie on the bonded plane z = T inside the bender footprint
+int non = 0;
+for (int i = 0; i < Th.nv; i++) {
+  real xx = Th(i).x, yy = Th(i).y, zz = Th(i).z;
+  if (abs(zz - T) < 1e-12 &&
+      xx > x1q-abq-1e-12 && xx < x1q+abq+1e-12 &&
+      yy > yq-abq-1e-12  && yy < yq+abq+1e-12) non++;
+}
+cout << "|| nodes on bonded plane (TX footprint)=" << non
+     << " expect=" << (nb+1)*(nb+1) << endl;
+cout << "|| MESH_GATE_DONE" << endl;

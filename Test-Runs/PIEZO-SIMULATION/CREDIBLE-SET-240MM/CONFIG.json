@@ -1,0 +1,31 @@
+{
+  "campaign": "credible-set-240mm-diagnostic",
+  "purpose": "Same b35 stack as the 600 mm campaign, but on a 240 mm coupon. Diagnostic: does the mesh gate fail because of the 600 mm plate/modal density, or because of the element/boundary model?",
+  "geometry": {
+    "plate": "240 x 240 x 6 mm 316L, square coupon",
+    "thickness_status": "assumed; not the KSP tray-bottom measurement",
+    "transducer": "b35: 35 mm brass, 25 mm ceramic, 0.42 mm brass, 0.8013300878604285 mm PZT",
+    "topology": "one coaxial through-thickness TX/RX pair",
+    "support": "clamped plate sides; not the KSP frame",
+    "contact": "perfect bonded brass/steel; NOT dry-clamp",
+    "air_radiation": "not modelled"
+  },
+  "physics": {
+    "solver": "tpoint.py Q1 hex piezo-elastic FEM",
+    "q_plate": 30.0,
+    "q_buzzer": 500.0,
+    "receiver_load_ohm": 2200.0,
+    "vin_amplitude_v": 15.0,
+    "drive_vpp": 30.0
+  },
+  "meshes": [64, 80],
+  "bands": {
+    "narrow_9_11": {"lo_hz": 9000.0, "hi_hz": 11000.0, "points": 41},
+    "wide_5_20": {"lo_hz": 5000.0, "hi_hz": 20000.0, "points": 31}
+  },
+  "acceptance": {
+    "converged_band": "n=64 -> n=80 changes mean |V2| and mean P_load by <=5%",
+    "otherwise": "bounded / not converged"
+  },
+  "interpretation": "240 mm is a coupon, not the 600 mm KSP lid. A pass here does not validate the lid; a fail here points to the element/boundary model rather than plate size alone."
+}

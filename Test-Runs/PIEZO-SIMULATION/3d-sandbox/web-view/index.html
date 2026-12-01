@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piezo through-metal link — 3D sandbox</title>
+<style>
+  :root { --bg:#0b0e12; --panel:#141a22; --line:#253140; --text:#dfe7ef; --muted:#8fa3b8; --warn:#ffb454; --ok:#5fd39a; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 56px; }
+  h1 { font-size:28px; margin:0 0 6px; letter-spacing:-.3px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:22px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card h2 { font-size:17px; margin:0 0 8px; }
+  .card p { color:var(--muted); margin:0 0 12px; font-size:13.5px; }
+  .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .v { font-size:22px; font-weight:650; margin:2px 0 10px; }
+  a.btn { display:inline-block; padding:10px 14px; border:1px solid var(--line); border-radius:8px; color:var(--text); text-decoration:none; background:#111821; }
+  a.btn:hover { border-color:#4f6a86; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+  .warn { color:var(--warn); }
+  .ok { color:var(--ok); }
+  .bad { color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin:10px 0; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  code { background:#1b232d; padding:1px 5px; border-radius:4px; font-size:13px; }
+  footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); margin-top:28px; padding-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Piezo through-metal link — 3D sandbox</h1>
+  <p class="sub">35 mm buzzer pair · 6 mm 316L plate · 10 kHz · coaxial through-thickness</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Through-thickness stack</h2>
+      <p>The intended link: TX on the bottom face, RX on the top face, coaxially aligned, 6 mm of steel between them. Layer-by-layer geometry with dimensions.</p>
+      <div class="k">Interface loss (analytic)</div><div class="v ok">0.07 dB</div>
+      <div class="k">Transducer conversion</div><div class="v">32.4 dB</div>
+      <a class="btn" href="stack.html">Open stack viewer</a>
+    </div>
+
+    <div class="card">
+      <h2>Lateral plate-wave <span class="warn">(not your link)</span></h2>
+      <p>What the current FEM actually simulates: both transducers on the <b>same</b> face, 200–300 mm apart, coupled by bending waves. Shown for comparison only.</p>
+      <div class="k">Insertion loss</div><div class="v bad">58.3 dB</div>
+      <div class="k">Convergence</div><div class="v warn">unsettled</div>
+      <a class="btn" href="lateral.html">Open lateral viewer</a>
+    </div>
+
+    <div class="card">
+      <h2>Results summary</h2>
+      <p>Every measured number from the sandbox, with what each may and may not be used for.</p>
+      <div class="k">Candidates ranked</div><div class="v">3</div>
+      <div class="k">Gate status</div><div class="v warn">partial</div>
+      <a class="btn" href="results.html">Open results</a>
+    </div>
+  </div>
+
+  <h2 style="font-size:19px;margin:30px 0 4px">The two geometries are different devices</h2>
+  <p class="sub">This distinction is the most important thing on this page.</p>
+
+  <table>
+    <tr><th>&nbsp;</th><th>Through-thickness (yours)</th><th>Lateral (currently modelled)</th></tr>
+    <tr><td>Transducer placement</td><td>opposite faces, coaxial</td><td>same face, side by side</td></tr>
+    <tr><td>Propagation path</td><td>through 6 mm</td><td>along the plate</td></tr>
+    <tr><td>Wavelength at 10 kHz</td><td>555 mm (longitudinal)</td><td>74.6 mm (bending)</td></tr>
+    <tr><td>Thickness / λ</td><td class="num">0.011</td><td class="num">2.7–4.0 λ separation</td></tr>
+    <tr><td>Modes below 10 kHz</td><td class="num">0 — quasi-static</td><td class="num">~185 — modal</td></tr>
+    <tr><td>Distance spreading</td><td class="ok">none</td><td class="bad">dominant</td></tr>
+    <tr><td>Loss mechanism</td><td>impedance + conversion</td><td>aperture + distance</td></tr>
+    <tr><td>Loss value</td><td class="num ok">0.07 + 32.4 dB</td><td class="num bad">~58 dB</td></tr>
+  </table>
+
+  <div class="links">
+    <a class="btn" href="../ANCHOR-MODEL.md">Anchor model</a>
+    <a class="btn" href="../FINDINGS.md">Findings</a>
+    <a class="btn" href="../CONVERGENCE.md">Convergence</a>
+    <a class="btn" href="../measurement/MEASURE-Q.md">Measure Q</a>
+  </div>
+
+  <p class="warn">The FEM in this sandbox places both transducers on the top face. It therefore describes a lateral plate-wave relay, not the through-thickness link drawn in the stack viewer. The stack numbers here are analytic (impedance mismatch + coupling coefficient), not FEM output.</p>
+
+  <footer>
+    PIEZO-SIMULATION/3d-sandbox/web-view · numbers from results/*.json · model-based, not measured
+  </footer>
+</main>
+</body>
+</html>

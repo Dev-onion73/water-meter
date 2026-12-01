@@ -1,0 +1,39 @@
+{
+  "mesh_n": 80,
+  "bands": {
+    "narrow_9_11": {
+      "points": 41,
+      "il_mean_db": 37.300781769682885,
+      "il_min_db": 34.36378394395577,
+      "il_max_db": 41.593017804135926,
+      "il_spread_db": 7.229233860180159,
+      "il_power_ratio_db": 36.92449082569947,
+      "v2_mean_v": 0.19242262314078215,
+      "p_load_mean_w": 8.76968398021201e-06,
+      "p_in_mean_w": 0.04319495503072873,
+      "re_zin_min_ohm": 30.397191827983693,
+      "passivity_all_points": true,
+      "mesh_ok": true,
+      "nhex": 25704,
+      "nv": 32953,
+      "dof_u": 98859
+    },
+    "wide_5_20": {
+      "points": 31,
+      "il_mean_db": 37.182749662895695,
+      "il_min_db": 32.08769237490014,
+      "il_max_db": 42.85373105846266,
+      "il_spread_db": 10.766038683562513,
+      "il_power_ratio_db": 36.64375823886867,
+      "v2_mean_v": 0.21613478477625767,
+      "p_load_mean_w": 1.1684637152561079e-05,
+      "p_in_mean_w": 0.05394995099290383,
+      "re_zin_min_ohm": 25.3479812195467,
+      "passivity_all_points": true,
+      "mesh_ok": true,
+      "nhex": 25704,
+      "nv": 32953,
+      "dof_u": 98859
+    }
+  }
+}

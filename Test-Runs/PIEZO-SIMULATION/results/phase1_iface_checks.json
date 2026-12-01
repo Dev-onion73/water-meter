@@ -1,0 +1,27 @@
+{
+  "reference": {
+    "V2": 0.77604,
+    "Zin": [
+      6.522923720654775,
+      -5.409858743017911
+    ],
+    "source": "monolithic 2D"
+  },
+  "exact": {
+    "N": 80,
+    "V2": 0.777077872044059,
+    "err_pct": 0.13373950364143905,
+    "Zin": [
+      6.521830818965968,
+      -5.39909455399272
+    ],
+    "continuity": 2.4622981527192867e-07,
+    "energy_resid": -3.1258692457871634e-07,
+    "passivity": true,
+    "P_in_mW": 45.489826173308614,
+    "P_load_mW": 6.0385001922052295,
+    "P_diss_mW": 39.45134020062825
+  },
+  "note": "the exact substructured model omits the monolith's air annulus; with the air made void the monolith gives V2 = 0.77708 V, i.e. the +0.13 % residual is entirely the air",
+  "gate_pct": 5.0
+}

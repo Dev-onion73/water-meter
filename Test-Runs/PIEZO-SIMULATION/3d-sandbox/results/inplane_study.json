@@ -1,0 +1,171 @@
+[
+  {
+    "tag": "n30_nz4",
+    "n": 30,
+    "nz": 4,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 6.0,
+    "ok": false,
+    "error": "ValueError: patch TX centre (0.15,0.3) is not on the grid for h=0.02; use a multiple of h",
+    "traceback": "Traceback (most recent call last):\n  File \"/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/physics/one_point.py\", line 64, in main\n    lid = hexmesh.Lid(n=args.n, nz=args.nz, nzb=args.nzb, nb=args.nb)\n  File \"<string>\", line 17, in __init__\n  File \"/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/physics/hexmesh.py\", line 124, in __post_init__\n    raise ValueError(\n        f\"patch {name} centre ({x},{y}) is not on the grid for \"\n        f\"h={self.h:.6g}; use a multiple of h\")\nValueError: patch TX centre (0.15,0.3) is not on the grid for h=0.02; use a multiple of h\n",
+    "peak_rss_gb": 0.056312
+  },
+  {
+    "tag": "n60_nz4",
+    "n": 60,
+    "nz": 4,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 6.0,
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 2.01e-16"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "bender volume",
+        "pass": true,
+        "detail": "1.600000e-06 vs 1.600000e-06"
+      },
+      {
+        "name": "patches disjoint",
+        "pass": true,
+        "detail": "x ranges 13-17, 43-47"
+      },
+      {
+        "name": "TX bond nodes shared",
+        "pass": true,
+        "detail": "25/25"
+      },
+      {
+        "name": "RX bond nodes shared",
+        "pass": true,
+        "detail": "25/25"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "18655/18655"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      }
+    ],
+    "mesh_ok": true,
+    "dof_u": 55965,
+    "nhex": 14432,
+    "patch_mm": 40.0,
+    "h_over_T": 1.6666666666666667,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "rows": [
+      {
+        "f": 10000.0,
+        "abs_v2": "(-0.000166350709714828-0.0001439420354702473j)",
+        "re_zin": 15.211925678544473,
+        "p_load": 4.83918681979449e-10,
+        "p_in": 0.0007564417764682295,
+        "il_db": 61.94003117240947
+      }
+    ],
+    "v2_mean": -0.000166350709714828,
+    "v2_min": -0.000166350709714828,
+    "v2_max": -0.000166350709714828,
+    "p_load_mean": 4.83918681979449e-10,
+    "il_mean": 61.94003117240947,
+    "il_min": 61.94003117240947,
+    "il_max": 61.94003117240947,
+    "re_zin_min": 15.211925678544473,
+    "ok": true,
+    "peak_rss_gb": 1.967976
+  },
+  {
+    "tag": "n90_nz4",
+    "n": 90,
+    "nz": 4,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 6.0,
+    "ok": false,
+    "error": "ValueError: patch TX centre (0.15,0.3) is not on the grid for h=0.00666667; use a multiple of h",
+    "traceback": "Traceback (most recent call last):\n  File \"/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/physics/one_point.py\", line 64, in main\n    lid = hexmesh.Lid(n=args.n, nz=args.nz, nzb=args.nzb, nb=args.nb)\n  File \"<string>\", line 17, in __init__\n  File \"/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/physics/hexmesh.py\", line 124, in __post_init__\n    raise ValueError(\n        f\"patch {name} centre ({x},{y}) is not on the grid for \"\n        f\"h={self.h:.6g}; use a multiple of h\")\nValueError: patch TX centre (0.15,0.3) is not on the grid for h=0.00666667; use a multiple of h\n",
+    "peak_rss_gb": 0.056744
+  },
+  {
+    "tag": "n120_nz4",
+    "n": 120,
+    "nz": 4,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 6.0,
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 1.40e-15"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "bender volume",
+        "pass": true,
+        "detail": "1.600000e-06 vs 1.600000e-06"
+      },
+      {
+        "name": "patches disjoint",
+        "pass": true,
+        "detail": "x ranges 26-34, 86-94"
+      },
+      {
+        "name": "TX bond nodes shared",
+        "pass": true,
+        "detail": "81/81"
+      },
+      {
+        "name": "RX bond nodes shared",
+        "pass": true,
+        "detail": "81/81"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "73367/73367"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      }
+    ],
+    "mesh_ok": true,
+    "dof_u": 220101,
+    "nhex": 57728,
+    "patch_mm": 40.0,
+    "h_over_T": 0.8333333333333334,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "ok": false,
+    "error": "MemoryError (address-space cap hit)",
+    "peak_rss_gb": 5.385616
+  }
+]

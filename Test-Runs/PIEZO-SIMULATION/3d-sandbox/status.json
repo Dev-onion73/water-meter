@@ -1,0 +1,159 @@
+{
+  "sandbox": "3d-sandbox",
+  "version": 1,
+  "status": "running",
+  "phase": "ANCHOR: 35mm unimorph modelled",
+  "step": 8,
+  "total_steps": 9,
+  "step_names": [
+    "P0 isolation + reference pinning",
+    "P1 3D quarter-disc mesh generator",
+    "P2 static elastic gate vs 2D axisym",
+    "P3 harmonic elastic gate + PML edge",
+    "P4 piezo electrodes on real mesh entities",
+    "P5 receiver load + power metric",
+    "P6 convergence ladder",
+    "P7 candidate parameterisation",
+    "P8 array / arrangement harness"
+  ],
+  "progress": 90.0,
+  "started": 1795577004.5964704,
+  "updated": 1795627570.843894,
+  "message": "brass+ceramic layers, interface electrodes, k_eff derived",
+  "steps": {
+    "2": {
+      "started": 1795577982.301658,
+      "finished": 1795577982.3016582
+    }
+  },
+  "gates": [
+    {
+      "name": "mesh: analytic areas/volume",
+      "status": "pass",
+      "value": "8e-12",
+      "updated": 1795577004.6322489
+    },
+    {
+      "name": "harmonic: transfer peaks at 10 kHz",
+      "status": "pass",
+      "value": "2.39e-9 m/N",
+      "updated": 1795577982.3016593
+    },
+    {
+      "name": "elastic: 10 kHz resonance",
+      "status": "pass",
+      "value": "24x jump 9.5->10k",
+      "updated": 1795578053.4500155
+    },
+    {
+      "name": "piezo: reciprocity",
+      "status": "pass",
+      "value": "3.6e-17",
+      "updated": 1795583772.830828
+    },
+    {
+      "name": "perf: n=60 4.0s/point 0.86GB",
+      "status": "pass",
+      "value": "3.3x less RAM",
+      "updated": 1795592276.267769
+    },
+    {
+      "name": "mesh: all layouts pass geometry",
+      "status": "pass",
+      "value": "5/5 layouts",
+      "updated": 1795605646.1139736
+    },
+    {
+      "name": "anchor: Q measured",
+      "status": "fail",
+      "value": "still assumed",
+      "updated": 1795627570.8438313
+    }
+  ],
+  "logs": [
+    {
+      "t": 1795577004.632308,
+      "text": "KEY FIX: FreeFEM rejects underscores in identifiers; getARGV.idp absent"
+    },
+    {
+      "t": 1795577982.3019457,
+      "text": "FIXES: ^=XOR not power; no underscores; complex fespace needed; GMRES stalls, use direct"
+    },
+    {
+      "t": 1795578053.4500742,
+      "text": "FINDINGS.md written: mesh PASS, elastic transfer PASS at exactly 10 kHz"
+    },
+    {
+      "t": 1795583772.8309097,
+      "text": "next: nz>=4 / quadratic hex, measured Q (20-50 not 500), air radiation, band average"
+    },
+    {
+      "t": 1795592276.267848,
+      "text": "REVERTED: MMD_AT_PLUS_A slower on real Auu (9.38s vs 4.91s); modal needs >185 modes"
+    },
+    {
+      "t": 1795605646.114072,
+      "text": "measured ceiling: n=60/nz=4 2.0GB/20s OK; n=120/nz=4 >8GB/>8min NOT usable"
+    },
+    {
+      "t": 1795627570.8438883,
+      "text": "STILL ASSUMED: Q (not derivable - datasheet self-inconsistent), sheet 6mm"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "results/mesh_gate.json",
+      "exists": true,
+      "size": 352,
+      "mtime": 1795576990.1071472
+    },
+    {
+      "path": "results/solve_gate.json",
+      "exists": true,
+      "size": 3250,
+      "mtime": 1795577961.9570162
+    },
+    {
+      "path": "FINDINGS.md",
+      "exists": true,
+      "size": 5488,
+      "mtime": 1795578037.3350487
+    },
+    {
+      "path": "P4-P5-STATUS.md",
+      "exists": true,
+      "size": 6817,
+      "mtime": 1795583759.066531
+    },
+    {
+      "path": "PERFORMANCE.md",
+      "exists": true,
+      "size": 4495,
+      "mtime": 1795592261.4462476
+    },
+    {
+      "path": "USER-GUIDE.md",
+      "exists": true,
+      "size": 7609,
+      "mtime": 1795604051.5822413
+    },
+    {
+      "path": "DESIGN-AND-PROGRESS.md",
+      "exists": true,
+      "size": 13129,
+      "mtime": 1795578277.837069
+    },
+    {
+      "path": "ANCHOR-MODEL.md",
+      "exists": true,
+      "size": 5694,
+      "mtime": 1795627534.0480042
+    }
+  ],
+  "solver": {
+    "pid": null,
+    "name": null,
+    "started": null
+  },
+  "eta_s": 1.9073486328125e-06
+}

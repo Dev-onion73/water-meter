@@ -53,16 +53,17 @@ function export_palace_mesh(grid, path, opts)
 
     % ---------------- physical names ----------------
     nk = numel(keys);
-    ns = numel(surfaces);
+    surf_tags = unique([surfaces.tag]);
     fid = fopen(path, 'w');
     fprintf(fid, '$MeshFormat\n2.2 0 8\n$EndMeshFormat\n');
-    fprintf(fid, '$PhysicalNames\n%d\n', nk + 1 + ns);
+    fprintf(fid, '$PhysicalNames\n%d\n', nk + 1 + numel(surf_tags));
     for k = 1:nk
         fprintf(fid, '3 %d "%s"\n', k, keys{k});
     end
     fprintf(fid, '2 100 "Absorbing"\n');
-    for s = 1:ns
-        fprintf(fid, '2 %d "%s"\n', surfaces(s).tag, surfaces(s).name);
+    for s = 1:numel(surf_tags)
+        k = find([surfaces.tag] == surf_tags(s), 1);
+        fprintf(fid, '2 %d "%s"\n', surf_tags(s), surfaces(k).name);
     end
     fprintf(fid, '$EndPhysicalNames\n');
 

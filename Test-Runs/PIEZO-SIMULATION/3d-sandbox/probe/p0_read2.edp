@@ -1,0 +1,8 @@
+load "msh3"
+mesh3 Th = readmesh3("/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/probe/cube.mesh");
+fespace Q1(Th,P1); Q1 one=1.;
+cout << "|| distinct labels:" << endl;
+int[int] ls(0);
+for(int i=0;i<Th.nbe;i++){ int l=Th.be(i).label; int f=0; for(int k=0;k<ls.n;k++) if(ls[k]==l) f=1; if(!f){ ls.resize(ls.n+1); ls[ls.n-1]=l; } }
+for(int k=0;k<ls.n;k++) cout << "|| label " << ls[k] << " area=" << int2d(Th,ls[k])(one) << endl;
+cout << "|| DONE" << endl;

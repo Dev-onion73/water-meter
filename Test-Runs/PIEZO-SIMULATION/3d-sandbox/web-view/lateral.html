@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lateral plate wave — what the FEM models</title>
+<style>
+ :root{color-scheme:dark} *{box-sizing:border-box}
+ html,body{margin:0;height:100%;background:#0b0e12;overflow:hidden;color:#dfe7ef;
+   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+ #cv{position:fixed;inset:0;width:100%;height:100%;cursor:grab} #cv.drag{cursor:grabbing}
+ .panel{position:fixed;background:rgba(15,20,27,.93);border:1px solid rgba(130,160,190,.22);
+   border-radius:10px;backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+ #info{top:14px;left:14px;width:330px;padding:14px 16px}
+ #info h1{font-size:15px;margin:0 0 2px;font-weight:650}
+ #info .sub{color:#ffb454;font-size:11.5px;margin-bottom:9px}
+ #info table{width:100%;border-collapse:collapse;font-size:12px}
+ #info td{padding:3px 0;vertical-align:top}
+ #info td:first-child{color:#8fa3b8;width:46%}
+ #info td:last-child{color:#e6eef7}
+ #controls{top:14px;right:14px;width:190px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+ #controls h3{margin:0 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7f95ab}
+ #controls label{display:flex;align-items:center;gap:7px;font-size:12px;color:#c8d5e2;cursor:pointer}
+ #controls .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+ #controls button{flex:1 1 30%;background:#18212b;color:#d7e3ef;border:1px solid rgba(130,160,190,.25);
+   border-radius:6px;padding:5px 6px;font-size:11.5px;cursor:pointer}
+ #hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:6px 12px;
+   font-size:11.5px;color:#8fa3b8;border-radius:20px}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="info" class="panel">
+ <h1>Lateral plate wave</h1>
+ <div class="sub">This is what the FEM simulates — NOT the through-metal link</div>
+ <table id="stats"></table>
+</div>
+<div id="controls" class="panel">
+ <h3>Layers</h3>
+ <label><input type="checkbox" data-layer="plate" checked> 600 mm plate</label>
+ <label><input type="checkbox" data-layer="patch" checked> transducer patches</label>
+ <label><input type="checkbox" data-layer="wave" checked> bending wave</label>
+ <label><input type="checkbox" data-layer="grid" checked> mesh lines</label>
+ <h3>View</h3>
+ <div class="btns">
+  <button id="iso">iso</button><button id="top">top</button>
+  <button id="side">side</button><button id="reset">reset</button>
+  <button id="spin">spin</button>
+ </div>
+</div>
+<div id="hint" class="panel">drag orbit &middot; wheel zoom &middot; both transducers on the SAME face</div>
+<script>
+const L=0.6, T=0.006, Rpatch=0.0175;
+const xTX=0.200, xRX=0.400;   // pair layout, 200 mm apart
+
+const DATA={stats:{
+ "plate":"600 × 600 × 6 mm · 316L",
+ "TX / RX":"both on TOP face",
+ "separation":"200 mm laterally",
+ "λ bending @10 kHz":"74.6 mm",
+ "separation / λ":"2.68",
+ "modes < 10 kHz":"~185",
+ "insertion loss":"58.3 dB (n=60)",
+ "convergence":"63.9 → 58.3 → 55.8 dB",
+ "Richardson limit":"50.4 dB",
+ "verdict":"different device from the through-metal link"
+}};
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,yaw=0.9,pitch=0.75,dist=1.5,autoSpin=false,dragging=false,lastX=0,lastY=0;
+const layers={plate:true,patch:true,wave:true,grid:true};
+const target=[0.3,0.3,T/2];
+
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+ ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+function norm(v){let l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];}
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function sub(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function camera(){
+ const cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const eye=[target[0]+dist*cp*Math.cos(yaw),target[1]+dist*cp*Math.sin(yaw),target[2]+dist*sp];
+ const F=norm(sub(target,eye)),R=norm(cross(F,[0,0,1])),U=cross(R,F);
+ return{eye,F,R,U,focal:Math.min(W,H)*0.9};
+}
+function project(p,C){const d=sub(p,C.eye),depth=dot(d,C.F);
+ const x=dot(d,C.R),y=dot(d,C.U),k=C.focal/Math.max(depth,0.02);
+ return{x:W/2+x*k,y:H/2-y*k,depth};}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10151b');g.addColorStop(1,'#080b0f');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const C=camera();
+
+ // plate as a quad
+ if(layers.plate){
+  const corners=[[0,0,0],[L,0,0],[L,L,0],[0,L,0]];
+  const top=corners.map(p=>project([p[0],p[1],T],C));
+  const bot=corners.map(p=>project([p[0],p[1],0],C));
+  ctx.beginPath();ctx.moveTo(top[0].x,top[0].y);
+  for(let i=1;i<4;i++)ctx.lineTo(top[i].x,top[i].y);
+  ctx.closePath();ctx.fillStyle='rgba(110,125,140,0.42)';ctx.fill();
+  ctx.strokeStyle='rgba(150,170,190,0.7)';ctx.lineWidth=1.2;ctx.stroke();
+  // side skirt
+  for(let i=0;i<4;i++){
+   const j=(i+1)%4;
+   ctx.beginPath();ctx.moveTo(top[i].x,top[i].y);ctx.lineTo(top[j].x,top[j].y);
+   ctx.lineTo(bot[j].x,bot[j].y);ctx.lineTo(bot[i].x,bot[i].y);ctx.closePath();
+   ctx.fillStyle='rgba(80,95,110,0.55)';ctx.fill();
+  }
+ }
+
+ // mesh lines (n=60 => 10 mm)
+ if(layers.grid){
+  ctx.strokeStyle='rgba(90,110,130,0.20)';ctx.lineWidth=0.5;
+  for(let i=1;i<60;i++){
+   const t=i/60*L;
+   const a=project([t,0,T],C),b=project([t,L,T],C);
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+   const c=project([0,t,T],C),d=project([L,t,T],C);
+   ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.stroke();
+  }
+ }
+
+ // bending wave: sinusoidal rings between TX and RX
+ if(layers.wave){
+  const lam=0.0746, amp0=0.022;
+  // continuous envelope + the wave itself
+  for(const sign of [1,-1]){
+   ctx.beginPath();
+   let first=true;
+   for(let d=0;d<=xRX-xTX;d+=0.0015){
+    const x=xTX+d;
+    const decay=Math.exp(-d/0.30);
+    const y=0.3+sign*amp0*Math.sin(2*Math.PI*d/lam)*decay;
+    const p=project([x,y,T],C);
+    first?(ctx.moveTo(p.x,p.y),first=false):ctx.lineTo(p.x,p.y);
+   }
+   ctx.strokeStyle='rgba(95,211,154,0.55)';ctx.lineWidth=2;ctx.stroke();
+  }
+  // centre line
+  const c0=project([xTX,0.3,T],C), c1=project([xRX,0.3,T],C);
+  ctx.beginPath();ctx.moveTo(c0.x,c0.y);ctx.lineTo(c1.x,c1.y);
+  ctx.strokeStyle='rgba(95,211,154,0.28)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();
+  ctx.setLineDash([]);
+ }
+
+ // patches
+ if(layers.patch){
+  for(const [x,label,col] of [[xTX,'TX','#9fd6ff'],[xRX,'RX','#d9a6ff']]){
+   // 35 mm on a 600 mm plate is ~6 % of the width. Draw the true footprint,
+   // then a minimum-size marker so it stays findable at any zoom.
+   const a=project([x-Rpatch,0.3-Rpatch,T],C);
+   const b=project([x+Rpatch,0.3-Rpatch,T],C);
+   const c=project([x+Rpatch,0.3+Rpatch,T],C);
+   const d=project([x-Rpatch,0.3+Rpatch,T],C);
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+   ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();
+   ctx.fillStyle=col+'dd';ctx.fill();
+   ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+   const m=project([x,0.3,T],C);
+   const rad=Math.max(5,Math.hypot(b.x-a.x,b.y-a.y)*0.62);
+   ctx.beginPath();ctx.arc(m.x,m.y,rad,0,6.2832);
+   ctx.fillStyle=col+'55';ctx.fill();
+   ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.stroke();
+   // label above with a leader
+   const lp={x:m.x,y:m.y-46};
+   ctx.beginPath();ctx.moveTo(m.x,m.y-rad);ctx.lineTo(lp.x,lp.y+5);
+   ctx.strokeStyle=col+'99';ctx.lineWidth=1;ctx.stroke();
+   ctx.fillStyle=col;ctx.font='600 13px system-ui';ctx.textAlign='center';
+   ctx.fillText(label,lp.x,lp.y);
+   ctx.font='10.5px system-ui';ctx.fillStyle=col+'bb';
+   ctx.fillText('35 mm',lp.x,lp.y+13);
+  }
+  // separation dimension
+  const p1=project([xTX,0.36,T],C),p2=project([xRX,0.36,T],C);
+  ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);
+  ctx.strokeStyle='#ffb454';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.stroke();
+  ctx.setLineDash([]);
+  const mid={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
+  ctx.fillStyle='#ffb454';ctx.font='12px system-ui';ctx.textAlign='center';
+  ctx.fillText('200 mm · 2.68 λ',mid.x,mid.y-6);
+ }
+}
+
+function loop(){if(autoSpin)yaw+=0.005;draw();requestAnimationFrame(loop);}
+loop();
+
+cv.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;cv.classList.add('drag');});
+addEventListener('pointerup',()=>{dragging=false;cv.classList.remove('drag');});
+addEventListener('pointermove',e=>{if(!dragging)return;
+ yaw-=(e.clientX-lastX)*0.008;pitch+=(e.clientY-lastY)*0.006;
+ pitch=Math.max(0.05,Math.min(1.5,pitch));lastX=e.clientX;lastY=e.clientY;});
+cv.addEventListener('wheel',e=>{e.preventDefault();
+ dist*=Math.exp(e.deltaY*0.0012);dist=Math.max(0.15,Math.min(4,dist));},{passive:false});
+
+document.getElementById('iso').onclick=()=>{yaw=0.9;pitch=0.75;dist=1.5;autoSpin=false;};
+document.getElementById('top').onclick=()=>{yaw=-1.5708;pitch=1.5;dist=1.2;autoSpin=false;};
+document.getElementById('side').onclick=()=>{yaw=-1.5708;pitch=0.06;dist=1.2;autoSpin=false;};
+document.getElementById('reset').onclick=()=>{yaw=0.9;pitch=0.75;dist=1.5;autoSpin=false;
+ for(const k in layers)layers[k]=true;
+ document.querySelectorAll('#controls input[data-layer]').forEach(i=>i.checked=true);};
+document.getElementById('spin').onclick=()=>{autoSpin=!autoSpin;};
+document.querySelectorAll('#controls input[data-layer]').forEach(inp=>{
+ inp.onchange=()=>{layers[inp.dataset.layer]=inp.checked;};});
+
+document.getElementById('stats').innerHTML=Object.entries(DATA.stats)
+ .map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('');
+</script>
+</body></html>

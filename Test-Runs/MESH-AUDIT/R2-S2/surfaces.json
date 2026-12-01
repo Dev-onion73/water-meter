@@ -1,0 +1,1 @@
+[{"tag":201,"name":"dipole_arm_xp","role":"pec","axis":"z","coord":0.76,"r1":[0.602,0.6665],"r2":[0.269,0.281]},{"tag":202,"name":"dipole_arm_xn","role":"pec","axis":"z","coord":0.76,"r1":[0.5335,0.598],"r2":[0.269,0.281]},{"tag":203,"name":"dipole_drive","role":"surfacecurrent","axis":"x","coord":0.6,"r1":[0.272,0.278],"r2":[0.76,0.76]}]

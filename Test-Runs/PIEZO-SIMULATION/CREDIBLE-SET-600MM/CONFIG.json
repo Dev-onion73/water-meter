@@ -1,0 +1,65 @@
+{
+  "campaign": "credible-set-600mm",
+  "created_by": "run_mesh.py",
+  "purpose": "Replace mixed-provenance single runs with a same-physics mesh ladder and an explicit convergence verdict.",
+  "geometry": {
+    "plate": "600 x 600 x 6 mm 316L, square",
+    "thickness_status": "assumed; KSP datasheet gives 6 mm for visible frame/tray edge, not tray-bottom sheet",
+    "transducer": "b35: 35 mm brass base, 25 mm ceramic element, 0.42 mm brass, 0.8013300878604285 mm PZT thickness",
+    "topology": "one coaxial through-thickness TX/RX pair on opposite faces, centred",
+    "support": "clamped plate sides; not the KSP frame seating",
+    "contact": "perfect bonded brass/steel interface; NOT dry-clamp contact",
+    "air_radiation": "not modelled"
+  },
+  "physics": {
+    "solver": "tpoint.py, Q1 hexahedral piezo-elastic FEM, 2x2x2 Gauss, monolithic coupled operator, direct sparse solve",
+    "frequency_convention": "complex harmonic, e^{-i wt}",
+    "q_plate": 30.0,
+    "q_buzzer": 500.0,
+    "q_status": "assumed, not measured",
+    "receiver_load_ohm": 2200.0,
+    "vin_amplitude_v": 15.0,
+    "drive_vpp": 30.0,
+    "linearity_note": "IL is drive-independent in this linear model; drive is recorded for V2 scaling"
+  },
+  "meshes": [64, 80],
+  "bands": {
+    "narrow_9_11": {
+      "lo_hz": 9000.0,
+      "hi_hz": 11000.0,
+      "points": 41,
+      "spacing_hz": 50.0
+    },
+    "wide_5_20": {
+      "lo_hz": 5000.0,
+      "hi_hz": 20000.0,
+      "points": 31,
+      "spacing_hz": 500.0
+    }
+  },
+  "observables": [
+    "mean of pointwise IL (dB)",
+    "10 log10(mean P_in / mean P_load)",
+    "mean |V2|",
+    "mean P_load",
+    "min Re(Zin)",
+    "band spread of pointwise IL"
+  ],
+  "acceptance": {
+    "valid_set": "all three meshes complete both bands, mesh checks pass, Re(Zin)>0 at every point",
+    "converged_band": "n=64 -> n=80 changes mean |V2| and mean P_load by no more than 5% (the project's existing convergence-gate criterion)",
+    "if_not_converged": "report the mesh ladder and spread as bounded/not converged; do not select a coarser mesh as a preferred answer"
+  },
+  "reference_only": {
+    "archived_runs": "Context/paper-evidence/piezo/p600_n48b.log, p600_n64.log, p600_n96.log",
+    "usage": "compare against the original 9-point 9-11 kHz grid; n=96 is not rerun and is not a required member of the new set"
+  },
+  "out_of_scope": [
+    "dry-clamp contact stiffness/preload/surface gap",
+    "frame seating and tapered sidewalls",
+    "tag/boss/paver acoustic path",
+    "measured Q, d31, bond/contact properties",
+    "S21 extraction from this one-point model",
+    "experimental validation"
+  ]
+}
