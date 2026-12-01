@@ -1,0 +1,11 @@
+{
+  "frequency_hz": 865000000.0,
+  "material": "316L stainless steel",
+  "conductivity_s_per_m": 1350000.0,
+  "relative_permeability": 1.0,
+  "thickness_m": 0.006,
+  "skin_depth_m": 1.4728048093595621e-05,
+  "skin_depths": 407.3859592167583,
+  "attenuation_db": 3538.5544417567626,
+  "status": "closed-form bulk calculation; not a seam or lid measurement"
+}

@@ -1,0 +1,16 @@
+load "msh3"
+mesh3 Th = readmesh3("/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/probe/stack.mesh");
+cout << "|| nv=" << Th.nv << " nt=" << Th.nt << " nbe=" << Th.nbe << endl;
+fespace Q1(Th,P1); Q1 one=1.;
+cout << "|| vol=" << int3d(Th)(one) << " (expect 2)" << endl;
+cout << "|| A(101)=" << int2d(Th,101)(one) << " A(102)=" << int2d(Th,102)(one) << " (expect 1 each)" << endl;
+cout << "|| A(4)=" << int2d(Th,4)(one) << " A(5)=" << int2d(Th,5)(one) << " (expect 1 each)" << endl;
+fespace Vh(Th,P1); Vh u,v;
+varf lap(u,v) = int3d(Th)(dx(u)*dx(v)+dy(u)*dy(v)+dz(u)*dz(v))
+              + on(101,u=1.0) + on(102,u=0.0);
+matrix A = lap(Vh,Vh); real[int] b = lap(0,Vh);
+set(A, solver=UMFPACK);
+real[int] uu = A^-1*b; u[] = uu;
+cout << "|| solve with on(101)=1, on(102)=0 done; umax=" << u[].max << " umin=" << u[].min << endl;
+cout << "|| flux through 101 = " << int2d(Th,101)(dx(u)*N.x+dy(u)*N.y+dz(u)*N.z) << endl;
+cout << "|| DONE" << endl;

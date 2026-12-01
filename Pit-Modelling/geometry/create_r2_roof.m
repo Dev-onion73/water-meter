@@ -2,12 +2,13 @@
 % R2 special roof assembly: concrete strip, metal access lid and paver ring.
 %
 % The concrete strip is part of the lid structure and is present in every
-% variant. The paver layer covers the entire top of the pit but is cut out
-% exactly over the metal access lid, so the lid aperture is never covered.
+% variant. The paver layer is a ring in R2-01, a full slab in R2-04, and absent
+% in R2-04-metal so the metal plate is exposed.
 %
 % Variants:
-%   R2-01  open aperture - strip + paver ring, no metal plate
-%   R2-04  complete      - strip + flush metal plate + paver ring
+%   R2-01       open aperture - strip + paver ring, no metal plate
+%   R2-04       complete      - strip + flush metal plate + full paver slab
+%   R2-04-metal exposed lid   - strip + flush metal plate, no paver
 %
 % Components are kept separate so the concrete/steel/paver interfaces survive
 % into the electromagnetic region map.
@@ -28,9 +29,9 @@ function comps = create_r2_roof(cfg)
     if strcmp(variant, 'DEFAULT')
         variant = 'R2-04';
     end
-    if ~any(strcmp(variant, {'R2-01', 'R2-04'}))
+    if ~any(strcmp(variant, {'R2-01', 'R2-04', 'R2-04-METAL'}))
         error('create_r2_roof:variant', ...
-            'Unsupported R2 roof variant "%s". Supported: R2-01, R2-04.', ...
+            'Unsupported R2 roof variant "%s". Supported: R2-01, R2-04, R2-04-metal.', ...
             cfg.roof.variant);
     end
 
@@ -56,7 +57,7 @@ function comps = create_r2_roof(cfg)
         [0, 0, D], [sw, W, ts], 'solid', stripProv);
 
     % 2. Metal access lid, flush with the strip top. Absent in R2-01.
-    if strcmp(variant, 'R2-04')
+    if any(strcmp(variant, {'R2-04', 'R2-04-METAL'}))
         comps{end+1} = box_component([cfg.id '.ROOF.PLATE'], ...
             'Metal access lid plate', 'plate', cfg.roof.plate.material, ...
             [lid.x0, lid.y0, D + ts - tp], [lid.w, lid.h, tp], ...
@@ -67,7 +68,7 @@ function comps = create_r2_roof(cfg)
     %    complete assembly they cover the whole top, lid included.
     if strcmp(variant, 'R2-01')
         comps = [comps, paver_ring(cfg, lid, D + ts, tv, tw, L, W, paverProv)];
-    else
+    elseif strcmp(variant, 'R2-04')
         comps{end+1} = box_component([cfg.id '.ROOF.PAVERS'], ...
             'Paver layer', 'paver', cfg.roof.paver.material, ...
             [-tw, -tw, D + ts], [L + 2*tw, W + 2*tw, tv], 'solid', paverProv);

@@ -1,0 +1,5 @@
+case,peak_hz,bw_hz,s21_db,min_re_zin
+3mm_aluminium,5352500.0,586600.0,-0.59,0.459
+3mm_steel,4998800.0,52300.0,-2.02,0.085
+6mm_aluminium_preview,5334400.0,151300.0,-1.03,0.27
+6mm_steel_preview,5465600.0,76600.0,-1.72,0.131

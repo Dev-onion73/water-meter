@@ -1,0 +1,165 @@
+# Pivot source quotes — extracted 2026-11-30
+
+## Pivot 1: CONTEXT.md §1
+## 2. Geometry, per KSP-600600-rev1.3-2
+
+| item | value |
+|---|---|
+| clear opening | 600 × 600 mm |
+| flange | 700 × 700 mm |
+| tray depth | 80 mm |
+| steel | 6 mm, 316L |
+| bedding | 20 mm |
+| paver | 60 mm (3 × 3 grid of 200 mm) |
+| **antenna plane** | **z = 80 mm = tray rim = paving surface** |
+| tray floor | z = 0, the reflector |
+
+Bedding + paver = 80 mm = tray depth, so the paver surface is **flush with the
+rim**. Nothing sits above the antenna. **There is no aperture loss.**
+
+The tag replaces one whole 200 mm paver. The PCB is recessed 1.6 mm into the tag
+so the copper is flush with the surface.
+
+---
+
+
+## Pivot 2: LID-DEFINITION.md opening
+# R02 metal lid — fixed simulation definition (v1)
+
+**Date:** 2026-11-23  
+**Status:** definition for modelling; not a construction drawing  
+**Primary source:** `Context/KSP-600600-rev1.3-2.pdf` — Kent Solo Paver Manhole KSP 600/600, 06/2024  
+**Supersedes:** the earlier R2 “1020 × 550 mm, 6 mm mild-steel plate” assumption in `Context/Pit/Pit-modelling.md`.
+
+---
+
+## 1. What the lid actually is
+
+R02 uses a **Kent Solo Paver KSP600/600/80** single-tray lift-out recessed cover.
+
+It is **not** a 152 mm (6-inch) solid steel plate.
+It is **not** a flat 6 mm steel plate with pavers sitting on top.
+It is a **stainless-steel tray inside a stainless-steel frame**, with the tray recessed and filled with pavers and bedding.
+
+### Canonical product
+
+| Parameter | Value | Source / status |
+
+## Pivot 3: 6MM-RANKING.md candidate table
+# 6 mm candidate ranking — provisional
+
+**Date:** 2026-11-23  
+**Model:** `axisym2d_dd.py`, 2D axisymmetric Q4, 6 mm 316L plate, 50 Ω receiver load, 1 V ideal source.  
+**Status:** provisional proxy ranking; not a device ranking.
+
+---
+
+## 1. What is being compared
+
+| Candidate | Radius | Thickness | Model status |
+|---|---:|---:|---|
+| PZT-4 benchmark | 7 mm | 0.4 mm | reference, not a low-cost candidate |
+| 20 mm atomizer | 10 mm | 0.893 mm | **PZT-4 property proxy**; actual ceramic unknown |
+| 25 mm atomizer | 12.5 mm | 1.210 mm | **PZT-4 property proxy**; actual ceramic unknown |
+| 35/50 mm buzzers | — | — | **not ranked**: bending mode, not thickness mode |
+
+The atomizer thicknesses are chosen so the PZT-4 proxy thickness resonance falls at the catalogue frequency. This is the same proxy used in the 1D screen.
+
+---
+
+## 2. 6 mm plate modes
+
+For 6 mm 316L, `c_l = 5553 m/s`:
+
+
+## Pivot 4: CONTEXT.md §5 mistake 4
+## 5. Mistakes made in this session — read before reusing any number
+
+These are documented so they are not repeated. Each produced a plausible-looking
+wrong answer that survived several turns.
+
+1. **Far-field box inside the near field.** The nf2ff surface sat 0.58λ from the
+   antenna and cut through the 600 mm plate. Dmax was inflated 2–6 dB. Refining
+   the box showed Dmax still falling at 1.5λ (3.64 → 2.92 → 2.64 dBi).
+2. **Quoting S11 from one mesh** when it swung 4.5 dB across four meshes.
+   The *impedance* is stable; S11 inherits mesh sensitivity.
+3. **`J/V/3600` labelled mAh.** That is Ah. Every capacity was 1000× too small,
+   producing "8,386 year" battery life. Caught only because two figures that
+   should have matched disagreed.
+4. **Dividing tag radio energy by piezo IL** and calling it pit consumption.
+   Assumed the piezo relays the 25 mW burst. It carries data; the tag has its
+   own battery. Off by 2,800×.
+5. **Reporting FSPL range as a result.** 903 km exceeds the radio horizon, which
+   should have failed the smell test immediately.
+6. **Claiming an aperture loss.** The spec puts the antenna flush with the
+   paving. Nothing is above it. The 80 mm below is the reflector.
+7. **Image-theory sign error.** For a *horizontal* dipole over PEC the null is at
+
+## S2 answer: the 11.7 dB penalty
+# S2 answer for R1 — environment result
+
+Date 2026-11-09. **The R1 pit costs 8–18 dB at 865 MHz depending on the
+observable; cavity-averaged 11.7 dB.** Measured without an antenna port. Antenna S11 inside the pit remains blocked by the port defect
+documented in `Solver-audit.md`.
+
+---
+
+## 1. What is answered
+
+| Question | Answer | Basis |
+|---|---|---|
+
+## S2 blocker: the port
+## 8. Current state, in one table
+
+| Item | State |
+|---|---|
+| S1 antenna design | **closed** — 8.59 dBi, +6.3 dB over A0 |
+| Pit geometry, 4 pits, 3 moisture cases | built and volume-audited |
+| Scene → solver conversion | validated, 0.00 % |
+| Materials in solver | validated, slab 0.18 dB |
+| Cavity modes (Palace) | validated, 1–5 ppm |
+| R1 environment penalty | **measured, 11.7 dB** |
+| Antenna-coupled S11 in R1 | **not obtained** |
+| Cross-solver (gprMax) | not obtained |
+| Field measurement | deferred |
+
+The single blocker is the **feed**: a probe-fed patch is a series element in a
+volume, and every solver models ports as planar cross-sections. The identified
+fix is a coaxial feed with a `WavePort` on the coax cross-section, which requires
+a graded mesh (0.3–0.4 mm at the pin, 10–30 mm in the soil).
+
+## 9. Conventions and gotchas
+
+## Session handover 2026-11-17: invalid prior results
+---
+
+## The three things that matter most
+
+**(1) The prior S8 "82.85 % in-pit efficiency" is invalid.** Its config assigned
+vacuum (εr 1, σ 0) to the soil and all three concrete volumes. Verified against
+the mesh's own `$PhysicalNames`. It is a vacuum-box result and must not be
+quoted. See `03-FINDINGS.md` §1.
+
+**(2) The prior 865 MHz position sweep is non-converged.** All 7 cases of
+`S5-position-sweep` exhausted `MaxIts=1000` with residuals 1.0e-3 … 9.7e-2.
+The widely quoted 17.02 % at z=0400 is one of them. Same for
+`S7-433-rescaled/pit` (6.69 %). See `03-FINDINGS.md` §2.
+
+**(3) `MaxSize` must stay at 50 in the solver config.** Setting it to 30 (a
+memory optimisation) causes GMRES to stall at ~10 % residual on hard
+geometries. Measured peak memory is 13.0 GB either way. See
+`03-FINDINGS.md` §4.
+
+---
+
+## Corrections this session produced — read before trusting any number
+
+Several analyses in this session were wrong and were corrected in-flight. They
+are recorded in `03-FINDINGS.md` §6 so a future session does not repeat them:
+
+- a 865 MHz pit penalty applied to a 433 MHz question;
+- free-space range figures inflated ~50× by ignoring ground-reflection path loss;
+- a beamwidth-compression model that violated power conservation;
+- percentage points read as dB;
+- a claim that R1's opening is an open hole (it is sealed by a 75 mm cover);

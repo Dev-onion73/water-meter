@@ -1,0 +1,16 @@
+load "msh3"
+real R = 0.05;
+border C1(t=0,1){ x=R*t; y=0; label=1; }
+border C2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=2; }
+border C3(t=0,1){ x=0; y=R*(1-t); label=3; }
+mesh Th2 = buildmesh(C1(10)+C2(16)+C3(10));
+int[int] rup=[0,7], rdown=[0,8], rmid=[1,1,2,2,3,3];
+mesh3 T1 = buildlayers(Th2, 2, zbound=[0.,0.000030],    labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+mesh3 T2 = buildlayers(Th2, 6, zbound=[0.000030,0.00603], labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+mesh3 Th = T1+T2;
+cout << "|| parts nv: " << T1.nv << " " << T2.nv << " merged nv=" << Th.nv << " nt=" << Th.nt << endl;
+fespace Q1(Th,P1); Q1 one=1.0;
+cout << "|| vol=" << int3d(Th)(one) << " analytic=" << (pi*R*R/4)*0.00606 << endl;
+cout << "|| label7 area=" << int2d(Th,7)(one) << " label8 area=" << int2d(Th,8)(one) << endl;
+real zlo=int2d(Th,8)(one);
+cout << "|| DONE" << endl;

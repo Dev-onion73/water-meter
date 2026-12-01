@@ -1,0 +1,25 @@
+MESH AUDIT  R2-S2 + dipole
+=====================================
+
+Grid:      144 x 98 x 72 = 1016064 cells (1.02 M)
+Cell size: 15.0 mm volume, 30.0 mm soil
+
+Extents (mm):
+  x:   -750.0 ..   1950.0
+  y:   -750.0 ..   1300.0
+  z:   -450.0 ..    760.0
+
+material                      cells   voxel m3  geom m3
+S2                           642080    5.53710    5.53710
+air                          118104    0.36300    0.36300
+concrete_M25                 201656    0.63660    0.63660
+concrete_paver                24128    0.07650    0.07650
+steel_mild_lid                 2736    0.00337    0.00337
+
+Volume check: PASS
+  unassigned: 0.080784 m3
+  S2                     rel err 3.21e-16
+  air                    rel err 9.18e-16
+  concrete_M25           rel err 1.40e-15
+  concrete_paver         rel err 1.27e-15
+  steel_mild_lid         rel err 1.03e-15

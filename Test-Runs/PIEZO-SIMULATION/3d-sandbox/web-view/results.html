@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results — piezo through-metal sandbox</title>
+<style>
+  :root { --bg:#0b0e12; --panel:#141a22; --line:#253140; --text:#dfe7ef; --muted:#8fa3b8; --warn:#ffb454; --ok:#5fd39a; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 56px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:19px; margin:34px 0 6px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin:16px 0; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  code { background:#1b232d; padding:1px 5px; border-radius:4px; font-size:13px; }
+  a.btn { display:inline-block; padding:9px 13px; border:1px solid var(--line); border-radius:8px;
+          color:var(--text); text-decoration:none; background:#111821; margin:4px 6px 4px 0; }
+  a.btn:hover { border-color:#4f6a86; }
+  footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); margin-top:28px; padding-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Results</h1>
+  <p class="sub">Every number the sandbox has produced, with its status.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">What the model actually simulates</h2>
+    <p class="sub">Both transducers on the <b>same</b> face, coupled by bending waves — a different device from the through-thickness link.</p>
+    <table>
+      <tr><th>quantity</th><th class="num">n=40</th><th class="num">n=60</th><th class="num">n=80</th><th class="num">extrapolated</th></tr>
+      <tr><td>band-mean IL (dB)</td><td class="num">63.9</td><td class="num">58.3</td><td class="num">55.8</td><td class="num warn">50.4</td></tr>
+    </table>
+    <p class="sub" style="margin-bottom:0">Richardson fit gives order p = 1.32 (sub-quadratic). <b class="warn">Not converged</b> — n=60 carries 7.9 dB of discretisation error.</p>
+  </div>
+
+  <h2>Candidate ranking</h2>
+  <table>
+    <tr><th>part</th><th class="num">patch</th><th class="num">n=40</th><th class="num">n=60</th><th class="num">shift</th><th>status</th></tr>
+    <tr><td>b15</td><td class="num">15 mm</td><td class="num">70.4</td><td class="num">76.5</td><td class="num">+6.1</td><td class="ok">order stable</td></tr>
+    <tr><td>b27</td><td class="num">27 mm</td><td class="num">64.0</td><td class="num">69.7</td><td class="num">+5.7</td><td class="ok">order stable</td></tr>
+    <tr><td><b>b35</b></td><td class="num">35 mm</td><td class="num">60.7</td><td class="num">59.4</td><td class="num">−1.3</td><td class="ok">wins at both meshes</td></tr>
+  </table>
+  <p class="sub">Direction is robust; magnitude is not. b35 over b15 measures 9.7 dB at n=40 but 17.1 dB at n=60.</p>
+
+  <h2>Array layouts</h2>
+  <table>
+    <tr><th>layout</th><th class="num">n=40</th><th class="num">n=60</th><th>status</th></tr>
+    <tr><td>line_1x4</td><td class="num">60.5</td><td class="num">65.8</td><td class="ok">wins at both</td></tr>
+    <tr><td>pair_close</td><td class="num">65.2</td><td class="num">68.4</td><td class="ok">stable</td></tr>
+    <tr><td>pair</td><td class="num">65.5</td><td class="num">72.7</td><td class="bad">order flips</td></tr>
+    <tr><td>pair_wide</td><td class="num">66.4</td><td class="num">70.6</td><td class="bad">order flips</td></tr>
+  </table>
+  <p class="sub"><b>pair</b> and <b>pair_wide</b> swap between meshes — treat as tied. Distance beats element count.</p>
+
+  <h2>Q sensitivity</h2>
+  <table>
+    <tr><th class="num">Q</th><th class="num">500</th><th class="num">200</th><th class="num">100</th><th class="num">50</th><th class="num">30</th><th class="num">20</th><th class="num">10</th></tr>
+    <tr><td>IL (dB)</td><td class="num">61.5</td><td class="num">62.8</td><td class="num">65.0</td><td class="num">68.3</td><td class="num">71.1</td><td class="num">74.0</td><td class="num">67.0*</td></tr>
+  </table>
+  <p class="sub">* the Q=10 point used a different geometry; the 20 mm-patch series spans 12.5 dB from Q=500 to Q=20.</p>
+
+  <h2>Phase scan — the key negative result</h2>
+  <div class="card">
+    <table>
+      <tr><td>Band scanned</td><td class="num">1 – 20 kHz</td></tr>
+      <tr><td>Phase zero crossings</td><td class="num bad">0</td></tr>
+      <tr><td>Phase range</td><td class="num">−89.6° to −88.7°</td></tr>
+      <tr><td>Power factor</td><td class="num">0.007 – 0.023</td></tr>
+    </table>
+    <p class="sub" style="margin-bottom:0">No driven resonance exists in the band. IL minima are interference nulls, not modes. Explained by <code>Rm=2200 Ω</code> against the 594 Ω threshold where antiresonance becomes visible.</p>
+  </div>
+
+  <h2>What is tested</h2>
+  <table>
+    <tr><th>gate</th><th>state</th><th>note</th></tr>
+    <tr><td>dashboard tests</td><td class="ok">27 / 27 pass</td><td>—</td></tr>
+    <tr><td>BVD extraction self-test</td><td class="ok">PASS</td><td>Q recovered to 0.1–0.4 %</td></tr>
+    <tr><td>BVD curve-fit self-test</td><td class="ok">PASS</td><td>Q and Rm exact on 4 synthetic parts</td></tr>
+    <tr><td>mesh geometry</td><td class="ok">PASS every run</td><td>volumes to 8e-15, 0 orphans</td></tr>
+    <tr><td>mesh vs FreeFEM</td><td class="ok">PASS</td><td>independent cross-check</td></tr>
+    <tr><td>solve vs FreeFEM</td><td class="ok">PASS</td><td>independent cross-check</td></tr>
+    <tr><td>piezo gate</td><td class="bad">crashes</td><td><code>r["v2"].real</code> — API changed, unverified since</td></tr>
+    <tr><td>band gate</td><td class="bad">FAIL</td><td>stale; asserts 5 % convergence that does not exist</td></tr>
+    <tr><td>reciprocity</td><td class="warn">not implemented</td><td>recorded as pending</td></tr>
+    <tr><td>bench measurement</td><td class="bad">none</td><td>—</td></tr>
+  </table>
+
+  <h2>What each result may be used for</h2>
+  <table>
+    <tr><th>claim</th><th>status</th></tr>
+    <tr><td>Larger patch is better</td><td class="ok">robust across meshes</td></tr>
+    <tr><td>Closer spacing helps</td><td class="ok">robust</td></tr>
+    <tr><td>Linear array beats a pair</td><td class="ok">robust (5–6 dB)</td></tr>
+    <tr><td>pair vs pair_wide</td><td class="warn">unresolvable</td></tr>
+    <tr><td>Any absolute IL figure</td><td class="bad">not converged</td></tr>
+    <tr><td>Any through-thickness prediction</td><td class="bad">not modelled</td></tr>
+    <tr><td>Signal margin (through-thickness, analytic)</td><td class="warn">0.07 dB interface loss — analytic only</td></tr>
+  </table>
+
+  <div style="margin-top:24px">
+    <a class="btn" href="index.html">← Overview</a>
+    <a class="btn" href="stack.html">Stack viewer</a>
+    <a class="btn" href="lateral.html">Lateral viewer</a>
+    <a class="btn" href="../../results/">results/</a>
+  </div>
+
+  <footer>
+    PIEZO-SIMULATION/3d-sandbox/web-view/results.html · numbers from results/*.json · model-based, not measured
+  </footer>
+</main>
+</body>
+</html>

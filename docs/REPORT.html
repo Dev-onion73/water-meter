@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Water-meter lid telemetry — end-to-end report</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/report.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Water-meter lid telemetry — end-to-end report</h1>
+</header>
+<h1
+id="water-meter-lid-telemetry-end-to-end-technical-report">Water-meter
+lid telemetry — end-to-end technical report</h1>
+<p><strong>Document ID:</strong> WM-LID-2026-12<br />
+<strong>Status:</strong> Conference evidence report<br />
+<strong>Date:</strong> 2026-12-02<br />
+<strong>Target venue:</strong> ICTIAIR 2027<br />
+<strong>Writing style:</strong> ASD-STE100 Simplified Technical English
+style. This is not a certified STE document.</p>
+<hr />
+<h2 id="executive-summary">1. Executive summary</h2>
+<p>This report records the complete technical work on a cableless
+telemetry link for a sealed water-meter pit. The link uses a steel lid
+as a frequency-selective window. Radio at 865 MHz cannot cross the lid.
+Sound at 10 kHz can cross the steel, but the transducer and the contact
+dominate the loss.</p>
+<p>The study has four main results.</p>
+<ol type="1">
+<li>The 6 mm 316L lid is effectively opaque to 865 MHz radio. The
+calculated bulk attenuation is about <strong>3539 dB</strong>. The skin
+depth is about <strong>14.7 µm</strong>.</li>
+<li>The same steel absorbs less than <strong>0.2 dB</strong> at 10 kHz.
+The steel is not the acoustic barrier. The acoustic link loss comes from
+transducer conversion, mismatch, and contact.</li>
+<li>A 240 mm coupon with the b35 stack is
+<strong>mesh-converged</strong> in the 9–11 kHz band. The band-average
+insertion loss is <strong>36.53 dB</strong> at n=64 and <strong>36.58
+dB</strong> at n=80. The 5% gate passes.</li>
+<li>The full 600 mm lid plate is <strong>not mesh-converged</strong>.
+The n=64 to n=80 change is <strong>+68.5%</strong> in mean V2 and
+<strong>+159%</strong> in mean load power. The acoustic insertion loss
+is therefore a <strong>bounded estimate</strong>, not a converged
+result.</li>
+</ol>
+<p>The report also records a dry-contact study. A stiff contact is
+within <strong>0.1 dB</strong> of a perfect bond. A compliant 30 µm
+contact at 1 GPa costs about <strong>1.4–1.6 dB</strong>. A true air gap
+is not reliably modelled by the continuum layer. A bench test is
+necessary.</p>
+<p>The report separates four claim classes:</p>
+<ul>
+<li><strong>primary</strong> claims that the paper can defend;</li>
+<li><strong>secondary</strong> claims that need a caveat;</li>
+<li><strong>negative</strong> results that are legitimate
+contributions;</li>
+<li><strong>do-not-use</strong> numbers that must not appear in the
+paper.</li>
+</ul>
+<p>The architecture is at <strong>TRL 2</strong>. It is not at TRL 3,
+because no bench measurement exists.</p>
+<hr />
+<h2 id="problem-and-scope">2. Problem and scope</h2>
+<p>A water utility must read a meter inside a sealed pit. The pit has a
+steel access lid. The lid protects the meter from traffic, water, and
+dirt. The lid also seals the pit. A drilled hole for an antenna breaches
+the seal. A hole can also trigger a Legal Metrology re-verification.</p>
+<p>The project asks one question:</p>
+<blockquote>
+<p>How can data leave a sealed steel water-meter pit without a hole?</p>
+</blockquote>
+<p>The project does not try to replace the meter. It does not try to
+power the meter. It provides a data path from the pit to a surface
+tag.</p>
+<p>The representative product is a <strong>Kent Solo Paver
+KSP600/600/80</strong> tray. The tray is 316L stainless steel. The clear
+opening is <strong>600 × 600 mm</strong>. The visible frame is
+<strong>700 × 700 mm</strong>. The overall flange is <strong>800 × 800
+mm</strong>. The tray depth is <strong>80 mm</strong>. The datasheet
+gives <strong>6 mm</strong> for the visible frame edge and tray edge.
+The tray-bottom thickness is <strong>not stated</strong>. The study uses
+6 mm for the tray floor as a declared assumption.</p>
+<p>The study has these limits:</p>
+<ul>
+<li>no bench measurement of the acoustic link;</li>
+<li>no measured dry-contact stiffness;</li>
+<li>no measured antenna pattern;</li>
+<li>no measured range;</li>
+<li>no full KSP600 tray, frame, tag, paver, or battery assembly
+model.</li>
+</ul>
+<p>These limits are part of the result. They are not hidden.</p>
+<hr />
+<h2 id="system-architecture-and-signal-flow">3. System architecture and
+signal flow</h2>
+<p>The system has two sides and one barrier.</p>
+<pre><code>PIT SIDE                        6 mm 316L LID                    SURFACE SIDE
+meter / MCU / piezo driver  →  acoustic signal  →  piezo receiver
+                                                        ↓
+                                                   wake detector
+                                                        ↓
+                                                       MCU
+                                                        ↓
+                                                  LoRa transceiver
+                                                        ↓
+                                                  133 mm antenna
+                                                        ↓
+                                                   LoRa gateway</code></pre>
+<p>The pit side is mains-powered. It drives a piezo transducer at about
+10 kHz. The acoustic signal crosses the steel tray floor. A second piezo
+transducer on the tag receives the signal.</p>
+<p>The tag is <strong>not powered by the piezo</strong>. The piezo
+carries signal only. The tag has its own battery, MCU, wake detector,
+and LoRa radio. The lid is a <strong>passive reflector</strong> for the
+antenna. The lid is not an active ground plane.</p>
+<p>The signal flow has five layers:</p>
+<ol type="1">
+<li><strong>Physical layer:</strong> pit unit, piezo pair, steel tray
+floor, boss, tag, antenna.</li>
+<li><strong>Acoustic layer:</strong> 10 kHz carrier, transducer
+conversion, contact, plate modes.</li>
+<li><strong>Digital layer:</strong> detection, demodulation, framing,
+LoRa packet, ACK.</li>
+<li><strong>Power layer:</strong> mains pit supply, tag battery,
+signal-only piezo.</li>
+<li><strong>RF layer:</strong> 865 MHz LoRa from the tag to the
+gateway.</li>
+</ol>
+<p>The tag is a cross-PHY bridge. It receives acoustically and transmits
+by radio. It does not relay the acoustic waveform directly.</p>
+<hr />
+<h2 id="rf-physics-the-lid-is-a-faraday-cage">4. RF physics: the lid is
+a Faraday cage</h2>
+<p>At 865 MHz, the skin depth in 316L is about <strong>14.7 µm</strong>.
+The tray floor is 6 mm thick. The thickness is about <strong>407 skin
+depths</strong>.</p>
+<p>The calculated bulk attenuation is:</p>
+<p>[ A = 8.686   ]</p>
+<p>This is a closed-form bulk calculation. It assumes a continuous 316L
+sheet with conductivity about <strong>1.35 MS/m</strong> and relative
+permeability 1. It does not model seams, gaps, or the frame. It is not a
+measurement of a real lid.</p>
+<p>The result is still robust. A radio inside the pit cannot close a
+link through a continuous 6 mm steel floor. The exact number is less
+important than the order of magnitude.</p>
+<p>The RF result drives the architecture. The radio must live outside
+the lid. The only place with a practical RF path is the paving
+surface.</p>
+<hr />
+<h2 id="acoustic-physics-steel-is-not-the-barrier">5. Acoustic physics:
+steel is not the barrier</h2>
+<p>At 10 kHz, the steel absorbs very little sound. The study uses a
+conservative upper bound of <strong>0.2 dB</strong> for 6 mm of steel.
+The earlier value of <strong>0.004 dB</strong> is not a mass-law
+transmission loss. It is a rounding residual from an energy-chain
+decomposition. A mass-law estimate for a 6 mm steel plate in air at 10
+kHz is about <strong>71 dB</strong>. The bonded path is not an
+air-loaded plate.</p>
+<p>The acoustic link loss is dominated by:</p>
+<ul>
+<li>transducer conversion;</li>
+<li>electrical and mechanical mismatch;</li>
+<li>the contact between the transducer and the steel;</li>
+<li>plate modes and modal density.</li>
+</ul>
+<p>The important claim is:</p>
+<blockquote>
+<p>The steel is not the acoustic barrier. The loss is in the transducer
+and the contact.</p>
+</blockquote>
+<p>This claim does not need a precise 0.004 dB. It needs the upper bound
+and the loss decomposition.</p>
+<hr />
+<h2 id="lid-geometry-and-assumptions">6. Lid geometry and
+assumptions</h2>
+<p>The KSP600 tray is a recessed tray. Pavers and bedding fill the tray.
+The tag replaces one paver. The antenna is flush with the paving
+surface.</p>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th style="text-align: right;">value</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clear opening</td>
+<td style="text-align: right;">600 × 600 mm</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>visible frame</td>
+<td style="text-align: right;">700 × 700 mm</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>overall flange</td>
+<td style="text-align: right;">800 × 800 mm</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>tray depth</td>
+<td style="text-align: right;">80 mm</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>frame depth</td>
+<td style="text-align: right;">98 mm</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>tray floor thickness</td>
+<td style="text-align: right;">6 mm</td>
+<td><strong>assumption</strong></td>
+</tr>
+<tr>
+<td>steel grade</td>
+<td style="text-align: right;">316L</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>load class</td>
+<td style="text-align: right;">FACTA B / EN124 B125</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>paver fill</td>
+<td style="text-align: right;">50–60 mm with bedding</td>
+<td>datasheet</td>
+</tr>
+<tr>
+<td>seal</td>
+<td style="text-align: right;">unsealed</td>
+<td>datasheet</td>
+</tr>
+</tbody>
+</table>
+<p>There are two open geometry issues.</p>
+<ol type="1">
+<li>The KSP600 clear opening is 600 mm. The R2 pit internal width is 550
+mm. A 600 mm opening cannot fit a 550 mm cavity without overhang. The
+fit is unresolved.</li>
+<li>The tray-bottom thickness is not stated. The study uses 6 mm. This
+is a declared assumption, not a measured value.</li>
+</ol>
+<p>The paper must state both issues.</p>
+<hr />
+<h2 id="antenna-design-and-simulation">7. Antenna design and
+simulation</h2>
+<p>The antenna is a <strong>133 mm printed dipole</strong>. It sits
+flush with the paving surface, about 80 mm above the tray floor. The
+steel tray floor is a passive reflector.</p>
+<p>The openEMS FDTD model gives:</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>quantity</th>
+<th style="text-align: right;">value</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>feed impedance</td>
+<td style="text-align: right;">about <strong>100 + 7j Ω</strong></td>
+<td>simulated, mesh-stable</td>
+</tr>
+<tr>
+<td>mismatch loss</td>
+<td style="text-align: right;"><strong>0.52 dB</strong></td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>peak directivity</td>
+<td style="text-align: right;"><strong>11.90 dBi</strong> at 66°
+elevation</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>gain at horizon</td>
+<td style="text-align: right;"><strong>5.94 dBi</strong></td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>dielectric fill penalty</td>
+<td style="text-align: right;"><strong>1.31 dB</strong> for εr 3</td>
+<td>one matched pair</td>
+</tr>
+<tr>
+<td>radiation efficiency</td>
+<td style="text-align: right;">about <strong>99.9%</strong></td>
+<td>method result; pair incomplete</td>
+</tr>
+</tbody>
+</table>
+<p>The horizon result is important. A horizontal dipole over an infinite
+perfect ground has a null at the horizon. The 600 mm plate is only
+<strong>1.73λ</strong> across at 865 MHz. The infinite-plane model does
+not apply. Diffraction fills the null. The simulation gives about
+<strong>5.94 dBi</strong> at the horizon.</p>
+<p>This is a simulation result. It is not a measured pattern. The report
+does not claim a measured antenna.</p>
+<p>The efficiency method uses a matched lossy/lossless pair. The ratio
+cancels the solver calibration error. The method is credible. The
+current evidence tree does not contain a complete matched pair. The
+paper must not use “99.9% efficient tag” as a headline. It can say
+“simulated antenna-only efficiency” with the caveat, or omit the
+number.</p>
+<p>The metal-lid cross-check is independent. A separate campaign changed
+the lid from concrete to steel. The radiation efficiency changed by only
+<strong>−0.04 dB</strong>. The steel reflects rather than absorbs. This
+supports the antenna model.</p>
+<hr />
+<h2 id="acoustic-model-and-the-240-mm-coupon">8. Acoustic model and the
+240 mm coupon</h2>
+<p>The acoustic model is a 3D Q1 hex finite-element model. It uses:</p>
+<ul>
+<li>a 240 mm or 600 mm square 316L plate;</li>
+<li>a b35 transducer: 35 mm brass base, 25 mm ceramic element;</li>
+<li>a coaxial through-thickness TX/RX pair;</li>
+<li>exact electrode node sets;</li>
+<li>30 Vpp drive;</li>
+<li>Q=30 for the plate, Q=500 for the buzzer;</li>
+<li>2200 Ω receiver load;</li>
+<li>clamped plate edges;</li>
+<li>a perfect bonded brass/steel contact in the baseline model.</li>
+</ul>
+<p>The 240 mm coupon is a <strong>full 3D mesh</strong>, not a 2D or
+analytical shortcut. It has 16,656 hex elements at n=64 and 26,016 at
+n=80. It has 21,465 and 33,305 nodes.</p>
+<p>The 240 mm coupon results:</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>band</th>
+<th style="text-align: right;">n=64</th>
+<th style="text-align: right;">n=80</th>
+<th style="text-align: right;">ΔV2</th>
+<th style="text-align: right;">ΔP_load</th>
+<th style="text-align: right;">ΔIL</th>
+<th>gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>narrow 9–11 kHz</td>
+<td style="text-align: right;">36.529 dB</td>
+<td style="text-align: right;">36.577 dB</td>
+<td style="text-align: right;">−0.47%</td>
+<td style="text-align: right;">+1.70%</td>
+<td style="text-align: right;">+0.048 dB</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>wide 5–20 kHz</td>
+<td style="text-align: right;">35.254 dB</td>
+<td style="text-align: right;">35.283 dB</td>
+<td style="text-align: right;">+2.42%</td>
+<td style="text-align: right;">+11.83%</td>
+<td style="text-align: right;">+0.029 dB</td>
+<td><strong>FAIL</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The narrow band is mesh-converged. The wide band has a stable
+band-average IL, but the load-power gate fails. The 240 mm coupon is a
+credible narrow-band benchmark. It is not the product lid.</p>
+<p>The coupon is useful because it isolates the local stack. The same Q1
+element, the same b35, the same Q, and the same load converge on the
+coupon. This shows that the Q1 element is not the only problem. The 600
+mm plate introduces a different modal problem.</p>
+<hr />
+<h2 id="the-600-mm-lid-and-the-convergence-failure">9. The 600 mm lid
+and the convergence failure</h2>
+<p>The 600 mm model is the actual tray-plate geometry. It is still a
+bare plate, not the full KSP600 assembly. It uses the same stack and the
+same physics as the 240 mm coupon.</p>
+<p>The 600 mm results:</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>band</th>
+<th style="text-align: right;">n=64</th>
+<th style="text-align: right;">n=80</th>
+<th style="text-align: right;">ΔV2</th>
+<th style="text-align: right;">ΔP_load</th>
+<th style="text-align: right;">ΔIL</th>
+<th>gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>narrow 9–11 kHz</td>
+<td style="text-align: right;">42.196 dB</td>
+<td style="text-align: right;">37.301 dB</td>
+<td style="text-align: right;">+68.5%</td>
+<td style="text-align: right;">+159.1%</td>
+<td style="text-align: right;">−4.895 dB</td>
+<td><strong>FAIL</strong></td>
+</tr>
+<tr>
+<td>wide 5–20 kHz</td>
+<td style="text-align: right;">43.292 dB</td>
+<td style="text-align: right;">37.183 dB</td>
+<td style="text-align: right;">+100.4%</td>
+<td style="text-align: right;">+289.7%</td>
+<td style="text-align: right;">−6.109 dB</td>
+<td><strong>FAIL</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The gate is the project’s 5% test on mean V2 and mean load power. The
+600 mm model fails by a wide margin. A finer archived n=96 reference
+still changes V2 by <strong>+18.2%</strong> and load power by
+<strong>+47.0%</strong> against n=80. The model is not converged at
+affordable meshes.</p>
+<p>The best available perfect-bond estimate is about <strong>37
+dB</strong> at n=80. It is a <strong>bounded estimate</strong>, not a
+converged number. The paper must not write “the 600 mm lid is 37.3
+dB.”</p>
+<p>The failure is a real result. The 600 mm plate has <strong>185
+flexural modes below 10 kHz</strong> and about <strong>43 Hz</strong>
+local mode spacing. The band average helps, but it does not remove the
+modal sensitivity. The correct conclusion is:</p>
+<blockquote>
+<p>The 600 mm acoustic link is not mesh-converged. The absolute
+insertion loss is not established. The steel is not the barrier. The
+uncertainty is in the model and the contact.</p>
+</blockquote>
+<hr />
+<h2 id="dry-clamp-contact-study">10. Dry-clamp contact study</h2>
+<p>The baseline model uses a perfect bonded brass/steel interface. The
+product design uses a dry metal-to-metal clamp. The study added a thin
+contact layer to model a finite interface stiffness.</p>
+<p>The effective stiffness is:</p>
+<p>[ k = ]</p>
+<p>The contact study is a continuum effective-medium approximation. It
+is not a rough-surface contact model.</p>
+<h3 id="mm-coupon-5-points-9.510.5-khz">240 mm coupon, 5 points 9.5–10.5
+kHz</h3>
+<table>
+<thead>
+<tr>
+<th>case</th>
+<th style="text-align: right;">effective stiffness</th>
+<th style="text-align: right;">mean IL</th>
+<th style="text-align: right;">Δ vs perfect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>perfect bond</td>
+<td style="text-align: right;">infinite</td>
+<td style="text-align: right;">35.756 dB</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>1 µm, E=1 GPa</td>
+<td style="text-align: right;">1.0e15 N/m³</td>
+<td style="text-align: right;">35.830 dB</td>
+<td style="text-align: right;">+0.074 dB</td>
+</tr>
+<tr>
+<td>1 µm, E=10 GPa</td>
+<td style="text-align: right;">1.0e16 N/m³</td>
+<td style="text-align: right;">35.761 dB</td>
+<td style="text-align: right;">+0.005 dB</td>
+</tr>
+<tr>
+<td>30 µm, E=1 GPa</td>
+<td style="text-align: right;">3.3e13 N/m³</td>
+<td style="text-align: right;">37.345 dB</td>
+<td style="text-align: right;">+1.589 dB</td>
+</tr>
+<tr>
+<td>30 µm, E=100 GPa</td>
+<td style="text-align: right;">3.3e15 N/m³</td>
+<td style="text-align: right;">35.722 dB</td>
+<td style="text-align: right;">−0.033 dB</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mm-lid-n64-5-points-9.510.5-khz">600 mm lid, n=64, 5 points
+9.5–10.5 kHz</h3>
+<table>
+<thead>
+<tr>
+<th>case</th>
+<th style="text-align: right;">effective stiffness</th>
+<th style="text-align: right;">mean IL</th>
+<th style="text-align: right;">Δ vs perfect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>perfect bond</td>
+<td style="text-align: right;">infinite</td>
+<td style="text-align: right;">40.220 dB</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>1 µm, E=1 GPa</td>
+<td style="text-align: right;">1.0e15 N/m³</td>
+<td style="text-align: right;">40.276 dB</td>
+<td style="text-align: right;">+0.056 dB</td>
+</tr>
+<tr>
+<td>1 µm, E=10 GPa</td>
+<td style="text-align: right;">1.0e16 N/m³</td>
+<td style="text-align: right;">40.221 dB</td>
+<td style="text-align: right;">+0.001 dB</td>
+</tr>
+<tr>
+<td>30 µm, E=1 GPa</td>
+<td style="text-align: right;">3.3e13 N/m³</td>
+<td style="text-align: right;">41.606 dB</td>
+<td style="text-align: right;">+1.385 dB</td>
+</tr>
+<tr>
+<td>30 µm, E=100 GPa</td>
+<td style="text-align: right;">3.3e15 N/m³</td>
+<td style="text-align: right;">40.127 dB</td>
+<td style="text-align: right;">−0.094 dB</td>
+</tr>
+</tbody>
+</table>
+<p>The conclusion is consistent:</p>
+<ul>
+<li>A stiff dry contact is almost identical to a perfect bond.</li>
+<li>A compliant contact costs about 1.4–1.6 dB.</li>
+<li>A real air gap is much worse, but the continuous-air-layer model is
+non-monotonic and not reliable. It must not be quoted as a physical gap
+loss.</li>
+<li>The real contact stiffness is not measured. A bench test is
+necessary.</li>
+</ul>
+<p>The contact numbers are relative studies at n=64. The 600 mm absolute
+level is not converged. The contact does not fix the mesh problem.</p>
+<hr />
+<h2 id="energy-protocol-and-cold-wake">11. Energy, protocol, and cold
+wake</h2>
+<p>The tag energy budget is <strong>268 mAh over 10 years</strong> for
+one reading per hour at 14 dBm and 280 ms airtime. A CR2477 cell has
+about <strong>1000 mAh</strong>. A CR2032 cell has about <strong>225
+mAh</strong> and fails at about 8 years. An AA Li-SOCl2 cell has about
+2600 mAh.</p>
+<p>The pit-side piezo drive is about <strong>0.007 Wh over 10
+years</strong> for the real 1.05 mW drive. The 0.3 Wh system upper bound
+includes a badly matched linear amplifier. The legacy 875 Wh and 304,000
+mAh values are wrong. They divided the tag radio energy by the piezo
+link loss.</p>
+<p>The piezo carries signal only. The tag has its own battery.</p>
+<p>The protocol uses a 10 kHz carrier. The b35 bandwidth is about
+<strong>222 Hz</strong> at Q=30. The narrow bandwidth limits the packet
+size and the ACK.</p>
+<p>The cold-wake variant fails. A cold tag needs about <strong>168
+seconds</strong> to accumulate enough energy for a handshake. The tag
+must have a battery and a low-power listening mode. The cold-wake
+concept is not viable as designed.</p>
+<hr />
+<h2 id="prior-art-and-novelty">12. Prior art and novelty</h2>
+<p>The closest prior art is <strong>Schaechtle et al., Sensors
+26(23):7376 (2026)</strong>. Their “Beep2Blue” system uses an acoustic
+link through 1.6 mm steel and a radio outward. It includes a wake-up
+receiver, half-duplex operation, and a battery budget.</p>
+<p>The architecture is therefore not novel. The paper must cite
+Schaechtle. It must not claim the acoustic-through-metal link as
+new.</p>
+<p>Other relevant prior art:</p>
+<ul>
+<li>US10749241B2 — water-meter through-lid radio with a drilled
+hole.</li>
+<li>US5982297A — foundational ultrasonic through-metal data/power
+patent, expired.</li>
+<li>US10594409B2 — through-metal data link.</li>
+<li>US9455791B2 — acoustic data link.</li>
+<li>US11271324B2 and US6617976B2 — pit-cover and pit-lid antenna
+references.</li>
+<li>CRADLE 2021 — hybrid RF/acoustic passive tag.</li>
+<li>US20200098967 / US11302859B2 — zero-power piezo wake circuit.</li>
+</ul>
+<p>The open gap is not the link physics. The open gap is the
+<strong>surface-side integration</strong>: the flush tag, the dry clamp,
+the load path, the battery, and the water-meter lid. The paper should
+claim only the measured or computed integration work. It should not
+claim novelty over the architecture.</p>
+<p>The patent position is separate. The architecture is not patentable.
+A specific load-decoupling mount might be. That claim needs measured S21
+versus load, thermal cycles, and 101 kN. No such measurement exists.</p>
+<hr />
+<h2 id="claim-ledger">13. Claim ledger</h2>
+<h3 id="primary-claims">Primary claims</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>claim</th>
+<th>allowed wording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>RF opacity</td>
+<td>“At 865 MHz, 6 mm of 316L has a calculated bulk attenuation of about
+3539 dB.”</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Steel acoustic absorption</td>
+<td>“The steel absorbs less than 0.2 dB at 10 kHz. The steel is not the
+acoustic barrier.”</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>Surface antenna feed</td>
+<td>“The simulated feed impedance is about 100 + 7j Ω, with 0.52 dB
+mismatch.”</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>Surface antenna pattern</td>
+<td>“The FDTD pattern gives 11.90 dBi peak and 5.94 dBi at the horizon.
+The 600 mm plate is only 1.73λ, so the infinite-plane null does not
+apply.”</td>
+</tr>
+<tr>
+<td>C9</td>
+<td>240 mm coupon</td>
+<td>“A 240 mm coupon with the same stack converged at 36.5 dB in the
+9–11 kHz band.”</td>
+</tr>
+<tr>
+<td>C13</td>
+<td>Tag energy</td>
+<td>“The tag needs 268 mAh over 10 years. A CR2477 covers it.”</td>
+</tr>
+<tr>
+<td>C15</td>
+<td>Cold wake</td>
+<td>“The cold-wake variant needs 168 seconds for a handshake and is not
+viable.”</td>
+</tr>
+<tr>
+<td>C16</td>
+<td>Modal density</td>
+<td>“The 600 mm plate has 185 flexural modes below 10 kHz, with 43 Hz
+spacing.”</td>
+</tr>
+<tr>
+<td>C17</td>
+<td>Mesh audit</td>
+<td>“The lid mesh has 1.45 million cells and closes to 8e−12.”</td>
+</tr>
+<tr>
+<td>C18</td>
+<td>TRL</td>
+<td>“The architecture is at TRL 2. It is not at TRL 3.”</td>
+</tr>
+</tbody>
+</table>
+<h3 id="secondary-claims">Secondary claims</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>claim</th>
+<th>caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C5</td>
+<td>Antenna efficiency</td>
+<td>99.9% is an antenna-only method result; the matched pair is
+incomplete.</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>Dielectric fill</td>
+<td>1.31 dB is one matched pair.</td>
+</tr>
+<tr>
+<td>C7</td>
+<td>Metal reflector</td>
+<td>−0.04 dB, n=8, independent campaign.</td>
+</tr>
+<tr>
+<td>C8</td>
+<td>Pit penalty</td>
+<td>−11.7 dB cavity average; point values spread by about 10 dB.</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>240 mm wide band</td>
+<td>IL stable, but the load-power gate fails.</td>
+</tr>
+<tr>
+<td>C11</td>
+<td>600 mm lid</td>
+<td>Bounded ~37 dB; not converged.</td>
+</tr>
+<tr>
+<td>C12</td>
+<td>Dry clamp</td>
+<td>Stiff contact is near perfect; compliant contact costs 1.4–1.6 dB;
+real contact is not measured.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="negative-results">Negative results</h3>
+<ul>
+<li>The 600 mm plate is not mesh-converged.</li>
+<li>The cold-wake variant fails.</li>
+<li>The 600 mm plate has a dense modal spectrum.</li>
+<li>The continuous air-gap model is not reliable.</li>
+<li>No bench measurement exists.</li>
+</ul>
+<h3 id="do-not-use">Do not use</h3>
+<ul>
+<li>0.004 dB “mass law.”</li>
+<li>35.5 dB as the 600 mm lid.</li>
+<li>875 Wh or 304,000 mAh pit energy.</li>
+<li>82.85% in-pit efficiency.</li>
+<li>17.02% at z=0400.</li>
+<li><code>measured_q.json</code> as a measurement.</li>
+<li>The air-gap 71.9 dB as a physical gap loss.</li>
+<li>The stale <code>04-height-sweep.png</code>.</li>
+<li>“Measured” for any FDTD result.</li>
+<li>“1.4 km range” as a measured result.</li>
+</ul>
+<hr />
+<h2 id="limitations-and-trl">14. Limitations and TRL</h2>
+<p>The work is at <strong>TRL 2</strong>. The concept is formulated. The
+parts are physically plausible. The local stack has a converged coupon
+result. The full plate is not converged. The dry clamp is not measured.
+The antenna is simulated. The range is an estimate. There is no bench
+link.</p>
+<p>TRL 3 requires experimental proof. The required test is a dry-clamped
+coupon S21 with measured preload, Q, and contact. The 240 mm coupon is
+the best first test. The 600 mm lid test follows with the real boss,
+frame, 101 kN load, and thermal cycles.</p>
+<p>The paper can be a credible Q4 systems paper if it states these
+limits. It cannot be a measured-link paper.</p>
+<hr />
+<h2 id="reproducibility-and-file-map">15. Reproducibility and file
+map</h2>
+<p>The public evidence tree is <code>.results/</code>. The documentation
+tree is <code>docs/</code>. The old symlink view is in
+<code>.dump/results-pre-paper</code> and is not public.</p>
+<p>Key files:</p>
+<ul>
+<li><code>.results/numbers/acoustic/240_*</code> — 240 mm results.</li>
+<li><code>.results/numbers/acoustic/600_*</code> — 600 mm results.</li>
+<li><code>.results/numbers/acoustic/convergence.csv</code> — gate
+table.</li>
+<li><code>.results/numbers/acoustic/contact-240.csv</code> and
+<code>contact-600.csv</code> — contact matrix.</li>
+<li><code>.results/numbers/antenna/</code> — selected openEMS JSON.</li>
+<li><code>.results/numbers/physics/</code> — RF and acoustic
+calculations.</li>
+<li><code>.results/numbers/energy/</code> — corrected energy
+budgets.</li>
+<li><code>.results/figures/</code> — publication figures.</li>
+<li><code>.results/webviews/</code> — offline interactive pages.</li>
+<li><code>.results/techstack/</code> — code that produced the
+numbers.</li>
+<li><code>.results/reports/</code> — selected source reports.</li>
+<li><code>.results/Survey/</code> — cited literature and patents.</li>
+</ul>
+<p>The <code>.results</code> tree contains real files. It contains no
+symlinks. Every Markdown link is relative and resolves in the GitHub
+UI.</p>
+<hr />
+<h2 id="conference-submission">16. Conference submission</h2>
+<p>The target venue is <strong>ICTIAIR 2027</strong>, the Second
+International Conference on Technological Innovation and AI
+Research.</p>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dates</td>
+<td>24–26 February 2027</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>online</td>
+</tr>
+<tr>
+<td>submission</td>
+<td>13 December 2026</td>
+</tr>
+<tr>
+<td>notification</td>
+<td>20 January 2027</td>
+</tr>
+<tr>
+<td>camera-ready</td>
+<td>10 February 2027</td>
+</tr>
+<tr>
+<td>proceedings</td>
+<td>IET Conference Proceedings</td>
+</tr>
+<tr>
+<td>indexing</td>
+<td>Scopus, SJR Q4 (2025)</td>
+</tr>
+<tr>
+<td>template</td>
+<td>IET Word or LaTeX</td>
+</tr>
+<tr>
+<td>length</td>
+<td>4–6 pages; up to 8 with fee</td>
+</tr>
+<tr>
+<td>review</td>
+<td>double-blind, three reviewers</td>
+</tr>
+<tr>
+<td>similarity</td>
+<td>below 30%</td>
+</tr>
+<tr>
+<td>platform</td>
+<td>Microsoft CMT</td>
+</tr>
+</tbody>
+</table>
+<p>The paper should use the systems framing. It should not be an
+antenna-only paper. It should cite Schaechtle 2026. It should call all
+simulations “simulated.” It should state the 600 mm non-convergence and
+the missing bench measurement.</p>
+<p>The strongest paper is a partial-result systems paper:</p>
+<blockquote>
+<p>A sealed steel lid is a frequency-selective window. The RF budget
+closes only at the paving surface. The surface antenna is a credible
+simulation. The 240 mm coupon converges. The 600 mm lid does not. The
+dry clamp needs a bench test. The architecture is TRL 2.</p>
+</blockquote>
+<p>That is a defensible paper.</p>
+</body>
+</html>

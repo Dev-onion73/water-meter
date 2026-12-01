@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antenna — water-meter lid telemetry</title><style>
+:root{--bg:#0b0e12;--panel:#141a22;--line:#253140;--text:#dfe7ef;--muted:#8fa3b8;--accent:#4cc9f0;--good:#42d392;--warn:#ffb454;--bad:#ff6b6b;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:28px 6vw 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111823,#0b0e12)}
+header h1{margin:0 0 6px;font-size:clamp(22px,3vw,36px)}header p{margin:0;color:var(--muted);max-width:90ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6vw;border-bottom:1px solid var(--line);background:#0d131b;position:sticky;top:0;z-index:5}
+nav a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px}nav a:hover{color:var(--text);border-color:var(--accent)}
+main{padding:24px 6vw 60px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.good{color:var(--good);border-color:#2c6a52;background:#0e241c}.warn{color:var(--warn);border-color:#6a512c;background:#241d0e}.bad{color:var(--bad);border-color:#6a2c2c;background:#240e0e}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#18212c;color:#cfe2f3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+code{background:#0a0f15;border:1px solid var(--line);padding:1px 5px;border-radius:6px;font-size:12px}
+figure{margin:0}figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+button{background:#18212c;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+svg{width:100%;height:auto;background:#0a0f15;border:1px solid var(--line);border-radius:14px}
+.node{cursor:pointer}.node:hover rect,.node:hover circle{stroke:var(--accent);stroke-width:3}
+.layer{transition:opacity .2s}.dim{opacity:.12}
+#detail{min-height:92px;border-left:3px solid var(--accent)}
+.flow{stroke-dasharray:8 6;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}
+footer{padding:20px 6vw;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style></head>
+<body><header><h1>Antenna</h1><p>Sealed 6 mm 316L water-meter lid · acoustic in · LoRa out · conference evidence set</p></header>
+
+<nav>
+<a href="index.html">Index</a>
+<a href="system-overview.html">System flow</a>
+<a href="lid-assembly.html">Lid assembly</a>
+<a href="antenna.html">Antenna</a>
+<a href="acoustic-convergence.html">Convergence</a>
+<a href="contact.html">Contact</a>
+<a href="energy.html">Energy</a>
+<a href="prior-art.html">Prior art</a>
+<a href="evidence-map.html">Evidence map</a>
+<a href="../../docs/REPORT.md">Report</a>
+</nav>
+<main>
+<div class='grid'>
+<div class='card'><h2>Elevation, h=80 mm</h2>
+<svg viewBox='0 0 800 340'>
+<line x1='60' y1='300' x2='740' y2='300' stroke='#253140'/><line x1='60' y1='40' x2='60' y2='300' stroke='#253140'/>
+<polyline points='740.0,116.5 732.4,116.6 724.9,116.9 717.3,117.4 709.8,117.8 702.2,118.0 694.7,118.0 687.1,117.7 679.6,117.2 672.0,116.6 664.4,116.0 656.9,115.7 649.3,115.7 641.8,116.0 634.2,116.8 626.7,118.1 619.1,119.8 611.6,122.0 604.0,124.6 596.4,127.5 588.9,130.5 581.3,133.5 573.8,136.1 566.2,137.8 558.7,138.4 551.1,137.8 543.6,136.2 536.0,134.0 528.4,131.7 520.9,129.4 513.3,127.4 505.8,125.7 498.2,124.5 490.7,123.9 483.1,123.6 475.6,123.9 468.0,124.5 460.4,125.5 452.9,126.8 445.3,128.2 437.8,129.9 430.2,131.8 422.7,134.0 415.1,136.4 407.6,139.1 400.0,141.9 392.4,144.5 384.9,146.9 377.3,148.7 369.8,150.1 362.2,151.4 354.7,152.9 347.1,154.7 339.6,157.1 332.0,159.7 324.4,162.5 316.9,165.1 309.3,167.3 301.8,169.2 294.2,171.2 286.7,173.6 279.1,176.9 271.6,181.4 264.0,187.3 256.4,194.9 248.9,204.5 241.3,216.2 233.8,230.4 226.2,247.5 218.7,269.1 211.1,297.8 203.6,293.6 196.0,265.9 188.4,247.2 180.9,234.2 173.3,224.8 165.8,218.1 158.2,213.4 150.7,210.4 143.1,208.6 135.6,207.7 128.0,207.3 120.4,207.1 112.9,206.8 105.3,206.2 97.8,205.4 90.2,204.4 82.7,203.4 75.1,202.6 67.6,202.1 60.0,201.9' fill='none' stroke='#4cc9f0' stroke-width='3'/>
+<text x='60' y='330' fill='#8fa3b8' font-size='12'>-90°</text><text x='380' y='330' fill='#8fa3b8' font-size='12'>0°</text><text x='720' y='330' fill='#8fa3b8' font-size='12'>+90°</text>
+<text x='10' y='45' fill='#8fa3b8' font-size='12'>dBi</text>
+<text x='380' y='55' fill='#dfe7ef' font-size='13'>peak 11.90 dBi · horizon 5.94 dBi</text>
+</svg><p class='small muted'>FDTD simulation, 91 points. Not measured. A capped image-theory analysis gives 7.21 dBi; do not mix the two.</p></div>
+<div class='card'><h2>Height sweep, raw FDTD</h2>
+<svg viewBox='0 0 800 340'>
+<line x1='60' y1='300' x2='740' y2='300' stroke='#253140'/><line x1='60' y1='40' x2='60' y2='300' stroke='#253140'/>
+<polyline points='157.1,162.7 351.4,168.6 409.7,169.2 642.9,174.3' fill='none' stroke='#42d392' stroke-width='3'/>
+<text x='60' y='330' fill='#8fa3b8' font-size='12'>60</text><text x='300' y='330' fill='#8fa3b8' font-size='12'>86</text><text x='720' y='330' fill='#8fa3b8' font-size='12'>110 mm</text>
+<text x='380' y='55' fill='#dfe7ef' font-size='13'>Dmax 12.88 → 10.95 dBi</text>
+</svg><p class='small muted'>Raw FDTD. The old 04 figure used the capped credible.json; it is regenerated.</p></div></div>
+<div class='card' style='margin-top:16px'><h2>Feed and efficiency</h2>
+<table><tr><th>quantity</th><th>value</th><th>status</th></tr>
+<tr><td>feed</td><td>100 + 7j Ω</td><td>simulated</td></tr>
+<tr><td>mismatch</td><td>0.52 dB</td><td>simulated</td></tr>
+<tr><td>efficiency</td><td>~99.9%</td><td>method; pair incomplete</td></tr>
+<tr><td>dielectric fill</td><td>1.31 dB</td><td>one pair</td></tr>
+<tr><td>metal-lid cross-check</td><td>−0.04 dB, n=8</td><td>independent</td></tr>
+</table></div>
+</main>
+<footer>Public paper evidence · <a href="../../docs/README.md">docs</a> · <a href="../README.md">.results</a> · no bench measurement</footer>
+<script></script></body></html>

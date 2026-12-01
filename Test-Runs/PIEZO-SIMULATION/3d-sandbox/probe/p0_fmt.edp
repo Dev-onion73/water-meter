@@ -1,0 +1,11 @@
+load "msh3"
+real R=0.05;
+border B1(t=0,1){ x=R*t; y=0; label=1; }
+border B2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=2; }
+border B3(t=0,1){ x=0; y=R*(1-t); label=3; }
+mesh Th2 = buildmesh(B1(3)+B2(4)+B3(3));
+savemesh(Th2,"m2.txt");
+int[int] rup=[0,7]; int[int] rdown=[0,8]; int[int] rmid=[1,1,2,2,3,3];
+mesh3 Th = buildlayers(Th2, 2, zbound=[0.,0.001], labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+savemesh(Th,"m3.txt");
+cout << "|| saved" << endl;

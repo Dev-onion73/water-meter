@@ -1,0 +1,93 @@
+7884a1c|2026-11-10|Phase-1-in-simulation-sample
+a7e001a|2026-11-06|S1-Isolated-Antenna-Validation
+182e775|2026-11-05|Pit-modelling-Stack-validation--- status ---
+ M .gitignore
+ M Context/README.md
+ M Pit-Modelling/configuration/pit_config.m
+ M Pit-Modelling/geometry/create_access_cover.m
+ M Pit-Modelling/geometry/create_r2_roof.m
+ M Pit-Modelling/simulation_preparation/export_palace_driven_config.m
+ M Pit-Modelling/simulation_preparation/export_palace_mesh.m
+ M Pit-Modelling/simulation_preparation/insert_a1diy.m
+ M Pit-Modelling/simulation_preparation/voxelise_scene.m
+ M Pit-Modelling/validation/validate_volumes.m
+?? .auto/
+?? .palace-lib/
+?? Antenna-Modelling/results/A1-diy-references/
+?? Antenna-Modelling/results/S2-probe-freespace-coax/
+?? Antenna-Modelling/results/S2-probe-freespace-common/
+?? Antenna-Modelling/results/S2-probe-freespace-delta/
+?? Antenna-Modelling/results/S2-probe-freespace-ipex/
+?? Antenna-Modelling/results/S2-probe-freespace-wire-smallhole/
+?? Antenna-Modelling/results/S2-probe-freespace-wire/
+?? Antenna-Modelling/results/S2-probe-freespace/
+?? Antenna-Modelling/results/S2-probe-run/
+?? Antenna-Modelling/results/S2-probe-tierB/
+?? Antenna-Modelling/results/S2-probe-tierBC/
+?? Antenna-Modelling/results/S2-validation/
+?? Antenna-Modelling/results/S3-lid-contact/
+?? Antenna-Modelling/results/S4-bottom/
+?? Antenna-Modelling/results/S5-position-sweep/
+?? Antenna-Modelling/results/S6-433/
+?? Antenna-Modelling/results/S7-433-rescaled/
+?? Antenna-Modelling/results/S8-433-pit-sweep/
+?? Antenna-Modelling/results/data/A1-DIY_metrics.csv
+?? Antenna-Modelling/results/data/A1-DIY_s11.csv
+?? Antenna-Modelling/results/designs/A1-DIY.mat
+?? Antenna-Modelling/results/figures/A1-DIY_3d.png
+?? Antenna-Modelling/results/figures/A1-DIY_cuts.png
+?? Antenna-Modelling/results/figures/A1-DIY_geometry.png
+?? Antenna-Modelling/results/figures/A1-DIY_pattern3d.png
+?? Antenna-Modelling/results/figures/A1-DIY_s11.png
+?? Context/.session/
+?? Context/KSP-600600-rev1.3-2.pdf
+?? Context/efficiency-report/
+?? Context/hybrid-tag-system/
+?? Context/progression-map/
+?? Pit-Modelling/.wtest
+?? Pit-Modelling/simulation_preparation/a1_433_spec.m
+?? Pit-Modelling/simulation_preparation/a1_865_spec.m
+?? Pit-Modelling/simulation_preparation/audit_433_pit_mesh.m
+?? Pit-Modelling/simulation_preparation/build_433_free_space_large.m
+?? Pit-Modelling/simulation_preparation/build_433_free_space_mesh.m
+?? Pit-Modelling/simulation_preparation/build_433_pit_catalog_mesh.m
+?? Pit-Modelling/simulation_preparation/build_433_pit_mesh.m
+?? Pit-Modelling/simulation_preparation/build_433_pit_sweep.m
+?? Pit-Modelling/simulation_preparation/build_433_pit_tierBC.m
+?? Pit-Modelling/simulation_preparation/build_865_pit_catalog_mesh.m
+?? Pit-Modelling/simulation_preparation/build_865_subset.m
+?? Pit-Modelling/simulation_preparation/build_bottom_mesh.m
+?? Pit-Modelling/simulation_preparation/build_free_space_coax_mesh.m
+?? Pit-Modelling/simulation_preparation/build_free_space_common_mesh.m
+?? Pit-Modelling/simulation_preparation/build_free_space_probe_mesh.m
+?? Pit-Modelling/simulation_preparation/build_free_space_wire_mesh.m
+?? Pit-Modelling/simulation_preparation/build_full_pit_433_meshes.m
+?? Pit-Modelling/simulation_preparation/build_full_pit_433_meshes_coarse.m
+?? Pit-Modelling/simulation_preparation/build_i1_only_433.m
+?? Pit-Modelling/simulation_preparation/build_lid_contact_mesh.m
+?? Pit-Modelling/simulation_preparation/build_metal_subset.m
+?? Pit-Modelling/simulation_preparation/build_position_mesh.m
+?? Pit-Modelling/simulation_preparation/build_probe_mesh.m
+?? Pit-Modelling/simulation_preparation/estimate_full_pit_433_cells.m
+?? Pit-Modelling/simulation_preparation/export_full_pit_433_config.m
+?? Pit-Modelling/simulation_preparation/export_full_pit_865_config.m
+?? Pit-Modelling/simulation_preparation/export_probe_config.m
+?? Pit-Modelling/simulation_preparation/full_pit_433_cases.m
+?? Pit-Modelling/simulation_preparation/full_pit_433_paths.m
+?? Pit-Modelling/simulation_preparation/insert_coax_lumped.m
+?? Pit-Modelling/simulation_preparation/insert_probe.m
+?? Pit-Modelling/simulation_preparation/lid_palace_case.m
+?? Pit-Modelling/simulation_preparation/mesh_audit_export.m
+?? Pit-Modelling/simulation_preparation/pit_433_resolution.m
+?? Pit-Modelling/simulation_preparation/pit_433_scene.m
+?? Pit-Modelling/simulation_preparation/pit_433_voxel_opts.m
+?? Pit-Modelling/simulation_preparation/pit_865_scene.m
+?? Pit-Modelling/simulation_preparation/probe_spec.m
+?? Test-Runs/
+?? octave-workspace
+?? water-meter.code-workspace
+--- tracked counts ---
+Context	12
+Test-Runs	0
+Antenna-Modelling	190
+Pit-Modelling	209

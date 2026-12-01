@@ -1,0 +1,44 @@
+[240 mm n=80] starting narrow_9_11
+[240 mm n=80] finished narrow_9_11: IL 36.577 dB
+[240 mm n=80] starting wide_5_20
+[240 mm n=80] finished wide_5_20: IL 35.283 dB
+{
+  "mesh_n": 80,
+  "bands": {
+    "narrow_9_11": {
+      "points": 41,
+      "il_mean_db": 36.57722436134976,
+      "il_min_db": 25.165639678076293,
+      "il_max_db": 47.00911258833278,
+      "il_spread_db": 21.84347291025649,
+      "il_power_ratio_db": 31.909086361061124,
+      "v2_mean_v": 0.27907862553146906,
+      "p_load_mean_w": 2.8135172522490076e-05,
+      "p_in_mean_w": 0.04366748891371926,
+      "re_zin_min_ohm": 18.900710155325704,
+      "passivity_all_points": true,
+      "mesh_ok": true,
+      "nhex": 26016,
+      "nv": 33305,
+      "dof_u": 99915
+    },
+    "wide_5_20": {
+      "points": 31,
+      "il_mean_db": 35.28291149812373,
+      "il_min_db": 25.534878816023863,
+      "il_max_db": 47.37446377644198,
+      "il_spread_db": 21.839584960418115,
+      "il_power_ratio_db": 32.214643515808035,
+      "v2_mean_v": 0.31771729863072906,
+      "p_load_mean_w": 3.291843510470426e-05,
+      "p_in_mean_w": 0.054815519310063586,
+      "re_zin_min_ohm": 15.292245697998439,
+      "passivity_all_points": true,
+      "mesh_ok": true,
+      "nhex": 26016,
+      "nv": 33305,
+      "dof_u": 99915
+    }
+  },
+  "plate_mm": 240.0
+}

@@ -1,0 +1,105 @@
+[n=64] load 50 ohm
+  IL 56.929 dB, V2 3.2415e-03 V, P_load 1.2362e-07 W
+[n=64] load 200 ohm
+  IL 50.938 dB, V2 1.2921e-02 V, P_load 4.9097e-07 W
+[n=64] load 500 ohm
+  IL 47.099 dB, V2 3.1777e-02 V, P_load 1.1877e-06 W
+[n=64] load 1000 ohm
+  IL 44.533 dB, V2 6.0349e-02 V, P_load 2.1419e-06 W
+[n=64] load 2200 ohm
+  IL 42.827 dB, V2 1.0879e-01 V, P_load 3.1665e-06 W
+[n=64] load 4700 ohm
+  IL 43.416 dB, V2 1.4840e-01 V, P_load 2.7618e-06 W
+[n=64] load 10000 ohm
+  IL 45.764 dB, V2 1.6512e-01 V, P_load 1.6084e-06 W
+{
+  "mesh_n": 64,
+  "band": "narrow_9_11",
+  "band_lo_hz": 9000.0,
+  "band_hi_hz": 11000.0,
+  "band_points": 5,
+  "loads": [
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 50.0,
+      "il_mean_db": 56.92916370213688,
+      "v2_mean_v": 0.0032415294898384592,
+      "p_load_mean_w": 1.2361999147985826e-07,
+      "re_zin_min_ohm": 22.331963295437802,
+      "nhex": 16424,
+      "nv": 21193
+    },
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 200.0,
+      "il_mean_db": 50.93811345235224,
+      "v2_mean_v": 0.012920801086795719,
+      "p_load_mean_w": 4.909715799789604e-07,
+      "re_zin_min_ohm": 22.33759947298868,
+      "nhex": 16424,
+      "nv": 21193
+    },
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 500.0,
+      "il_mean_db": 47.09869283796776,
+      "v2_mean_v": 0.03177725937910345,
+      "p_load_mean_w": 1.1877130783644976e-06,
+      "re_zin_min_ohm": 22.345568997299683,
+      "nhex": 16424,
+      "nv": 21193
+    },
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 1000.0,
+      "il_mean_db": 44.53310604115997,
+      "v2_mean_v": 0.060348621876555056,
+      "p_load_mean_w": 2.1419174257239656e-06,
+      "re_zin_min_ohm": 22.349077041609593,
+      "nhex": 16424,
+      "nv": 21193
+    },
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 2200.0,
+      "il_mean_db": 42.827253835938315,
+      "v2_mean_v": 0.10879170803965979,
+      "p_load_mean_w": 3.1664824949352755e-06,
+      "re_zin_min_ohm": 22.32766272283045,
+      "nhex": 16424,
+      "nv": 21193
+    },
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 4700.0,
+      "il_mean_db": 43.41577767952406,
+      "v2_mean_v": 0.14840456013258796,
+      "p_load_mean_w": 2.7617672050438364e-06,
+      "re_zin_min_ohm": 22.278453969144557,
+      "nhex": 16424,
+      "nv": 21193
+    },
+    {
+      "mesh_n": 64,
+      "z_load_ohm": 10000.0,
+      "il_mean_db": 45.76352718371825,
+      "v2_mean_v": 0.1651225750468986,
+      "p_load_mean_w": 1.608411452225925e-06,
+      "re_zin_min_ohm": 22.241732207519764,
+      "nhex": 16424,
+      "nv": 21193
+    }
+  ],
+  "best_load_by_mean_p_load": {
+    "mesh_n": 64,
+    "z_load_ohm": 2200.0,
+    "il_mean_db": 42.827253835938315,
+    "v2_mean_v": 0.10879170803965979,
+    "p_load_mean_w": 3.1664824949352755e-06,
+    "re_zin_min_ohm": 22.32766272283045,
+    "nhex": 16424,
+    "nv": 21193
+  },
+  "note": "Best load is by mean delivered power, not mean pointwise IL; IL is the insertion-loss metric, not the power-transfer optimum."
+}
+wrote /run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/CREDIBLE-SET-600MM/results/load_sweep_n64.json

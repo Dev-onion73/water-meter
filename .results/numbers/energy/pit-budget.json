@@ -1,0 +1,11 @@
+{
+  "readings_10yr": 87660,
+  "drive_power_real_w": 0.00105,
+  "burst_s": 0.28,
+  "real_drive_energy_j": 25.77204,
+  "real_drive_energy_wh": 0.0071589,
+  "system_upper_wh": 0.3,
+  "wrong_legacy_mah_pit": 303958.11785495596,
+  "wrong_legacy_note": "The legacy value divided tag TX energy by piezo IL. It is not the pit drive energy.",
+  "status": "real piezo drive is about 0.007 Wh/10 yr; the 0.3 Wh system upper bound includes a badly matched amplifier"
+}

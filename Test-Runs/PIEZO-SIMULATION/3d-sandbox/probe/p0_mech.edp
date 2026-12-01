@@ -1,0 +1,24 @@
+load "msh3"
+real R=0.05; int n=16; real T=0.006;
+border B1(t=0,1){ x=R*t; y=0; label=1; }
+border B2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=2; }
+border B3(t=0,1){ x=0; y=R*(1-t); label=3; }
+mesh Th2 = buildmesh(B1(n)+B2(n)+B3(n));
+int[int] ru=[0,7]; int[int] rd=[0,8]; int[int] rm=[1,1,2,2,3,3];
+mesh3 T1 = buildlayers(Th2, 3, zbound=[0.,0.003], labelmid=rm, reffaceup=ru, reffacelow=rd);
+mesh3 T2 = buildlayers(Th2, 3, zbound=[0.003,0.006], labelmid=rm, reffaceup=ru, reffacelow=rd);
+mesh3 Th = T1+T2;
+fespace Q1(Th,P1); Q1 one=1.;
+cout << "|| nv=" << Th.nv << " nt=" << Th.nt << " vol=" << int3d(Th)(one) << " ana=" << pi*R*R/4*T << endl;
+fespace P0h(Th,P0);
+P0h matid;
+matid = (z<0.003) ? 1. : 2.;
+cout << "|| P0: vol1=" << int3d(Th)(one*(matid<1.5)) << " vol2=" << int3d(Th)(one*(matid>1.5)) << " ana=" << pi*R*R/4*0.003 << endl;
+fespace Vh(Th,[P2,P2,P2]); Vh [ux,uy,uz]; Vh [vx,vy,vz];
+varf elas([ux,uy,uz],[vx,vy,vz]) = int3d(Th)( matid*(dx(ux)*dx(vx)+dy(uy)*dy(vy)+dz(uz)*dz(vz)) ) + on(8,ux=0,uy=0,uz=0);
+matrix A = elas(Vh,Vh);
+cout << "|| dim=" << A.n << " nnz=" << A.nbcoef << endl;
+matrix<complex> Ac = A;
+set(Ac, solver=GMRES, eps=1e-10);
+cout << "|| GMRES set OK" << endl;
+cout << "|| DONE" << endl;

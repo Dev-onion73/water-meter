@@ -1,0 +1,15 @@
+load "msh3"
+real R=0.050, rp=0.007;
+int nt=24, nrIn=10, nrOut=14;
+border B1(t=0,1){ x=R*t; y=0; label=1; }
+border B2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=2; }
+border B3(t=0,1){ x=0; y=R*(1-t); label=3; }
+border Barc(t=0,1){ x=rp*cos(t*pi/2); y=rp*sin(t*pi/2); label=44; }
+mesh Th2 = buildmesh(B1(nrOut)+B2(nt)+B3(nrOut)+Barc(nt));
+cout << "|| full nv=" << Th2.nv << " nt=" << Th2.nt << " area=" << Th2.area << " ana=" << pi*R*R/4 << " rel=" << (Th2.area-pi*R*R/4)/(pi*R*R/4) << endl;
+mesh ThIn = trunc(Th2, x*x+y*y < rp*rp);
+mesh ThOut = trunc(Th2, x*x+y*y > rp*rp);
+cout << "|| ThIn  nv=" << ThIn.nv << " nt=" << ThIn.nt << " area=" << ThIn.area << " ana=" << pi*rp*rp/4 << " rel=" << (ThIn.area-pi*rp*rp/4)/(pi*rp*rp/4) << endl;
+cout << "|| ThOut nv=" << ThOut.nv << " nt=" << ThOut.nt << " area=" << ThOut.area << " ana=" << pi*(R*R-rp*rp)/4 << " rel=" << (ThOut.area-pi*(R*R-rp*rp)/4)/(pi*(R*R-rp*rp)/4) << endl;
+cout << "|| sum nv=" << ThIn.nv+ThOut.nv << " vs full " << Th2.nv << " ; sum nt=" << ThIn.nt+ThOut.nt << " vs " << Th2.nt << endl;
+cout << "|| DONE" << endl;

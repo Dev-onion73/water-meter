@@ -1,0 +1,56 @@
+{
+  "efficiency": {
+    "free": 0.994,
+    "plate": 0.995
+  },
+  "directivity": [
+    {
+      "h_mm": 60,
+      "ceiling_dBi": 7.1151666077484474,
+      "sim_dBi": 12.86,
+      "credible_dBi": 6.215166607748447,
+      "reflector_gain_dB": 4.215166607748447
+    },
+    {
+      "h_mm": 80,
+      "ceiling_dBi": 8.10741596171961,
+      "sim_dBi": 12.03,
+      "credible_dBi": 7.20741596171961,
+      "reflector_gain_dB": 5.20741596171961
+    },
+    {
+      "h_mm": 86,
+      "ceiling_dBi": 8.170005677007353,
+      "sim_dBi": 11.81,
+      "credible_dBi": 7.270005677007353,
+      "reflector_gain_dB": 5.270005677007353
+    },
+    {
+      "h_mm": 110,
+      "ceiling_dBi": 7.367612265214449,
+      "sim_dBi": 10.97,
+      "credible_dBi": 6.4676122652144485,
+      "reflector_gain_dB": 4.4676122652144485
+    },
+    {
+      "h_mm": 140,
+      "ceiling_dBi": 3.2506475402794894,
+      "sim_dBi": 10.82,
+      "credible_dBi": NaN,
+      "reflector_gain_dB": NaN
+    },
+    {
+      "h_mm": 173,
+      "ceiling_dBi": -37.40086151951389,
+      "sim_dBi": 10.25,
+      "credible_dBi": NaN,
+      "reflector_gain_dB": NaN
+    }
+  ],
+  "mismatch_dB": 0.5220821456690162,
+  "s11_band_dB": [
+    -19.1,
+    -9.4
+  ],
+  "range_note": "free space >=10 km; aperture-limited, unmeasured"
+}

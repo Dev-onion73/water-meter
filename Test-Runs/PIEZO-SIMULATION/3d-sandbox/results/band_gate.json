@@ -1,0 +1,77 @@
+{
+  "pass": false,
+  "checks": [
+    {
+      "name": "passivity Re(Zin)>0",
+      "pass": true,
+      "detail": "1.305e+01 min"
+    },
+    {
+      "name": "insertion loss plausible (0-120 dB)",
+      "pass": true,
+      "detail": "53.7-62.1 dB"
+    },
+    {
+      "name": "Q=30 band <|V2|> within 5%",
+      "pass": false,
+      "detail": "+135.5%"
+    },
+    {
+      "name": "Q=30 band <P_load> within 5%",
+      "pass": false,
+      "detail": "+328.8%"
+    }
+  ],
+  "runs": [
+    {
+      "n": 60,
+      "nb": 0,
+      "q": 30.0,
+      "z_load": 50.0,
+      "f0": 10000.0,
+      "half": 500.0,
+      "points": 5,
+      "patch_mm": 40.0,
+      "thickness_tag": "6mm-assumed",
+      "material_tag": "pzt4-block-proxy",
+      "mesh": "nv=11263 nhex=7264 plate=7200 pzt=64",
+      "dof_u": 33789,
+      "prep_s": 3.946348190307617,
+      "wall_s": 29.94373631477356,
+      "band_v2_mean": 0.00024888608704227186,
+      "band_v2_geo": 0.00021599101393194716,
+      "band_p_load_mean": 8.496336660162976e-10,
+      "band_il_mean": 62.06866723514522,
+      "band_il_min": 54.20720983847982,
+      "band_il_max": 66.13868667641854,
+      "re_zin_min": 13.051159936806483,
+      "v2_spread": 4.086430893895381,
+      "overlap": 7.751937984496124
+    },
+    {
+      "n": 120,
+      "nb": 0,
+      "q": 30.0,
+      "z_load": 50.0,
+      "f0": 10000.0,
+      "half": 500.0,
+      "points": 5,
+      "patch_mm": 40.0,
+      "thickness_tag": "6mm-assumed",
+      "material_tag": "pzt4-block-proxy",
+      "mesh": "nv=44247 nhex=29056 plate=28800 pzt=256",
+      "dof_u": 132741,
+      "prep_s": 19.967044591903687,
+      "wall_s": 394.1282615661621,
+      "band_v2_mean": 0.0005861261264855321,
+      "band_v2_geo": 0.000567624385341917,
+      "band_p_load_mean": 3.6429972473909527e-09,
+      "band_il_mean": 53.70500221505936,
+      "band_il_min": 50.92397760711384,
+      "band_il_max": 57.235729517169595,
+      "re_zin_min": 17.559157125162127,
+      "v2_spread": 2.13036955905934,
+      "overlap": 7.751937984496124
+    }
+  ]
+}

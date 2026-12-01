@@ -1,0 +1,142 @@
+{
+  "tag": "contact600_contact_1um_e10gpa",
+  "candidate": "b35",
+  "n": 64,
+  "nz": 4,
+  "q": 30.0,
+  "patch_mm": 35.0,
+  "cer_mm": 25.0,
+  "t_pzt_mm": 0.8013300878604285,
+  "area_ratio": 1.9599999999999997,
+  "t_brass_mm": 0.42,
+  "plate_mm": 600.0,
+  "plate_t_mm": 6.0,
+  "contact": "layer",
+  "t_contact_um": 1.0,
+  "contact_e_gpa": 10.0,
+  "contact_nu": 0.3,
+  "contact_rho": 8000.0,
+  "contact_loss": 0.02,
+  "z_load": 2200.0,
+  "vin": 15.0,
+  "support": "clamped",
+  "nhex": 16456,
+  "nv": 21243,
+  "dof_u": 63729,
+  "thickness_tag": "6mm-assumed",
+  "material_tag": "pzt4-block-proxy",
+  "geometry": "coaxial through-thickness",
+  "mesh_checks": [
+    {
+      "name": "total volume",
+      "pass": true,
+      "detail": "rel 0.00e+00"
+    },
+    {
+      "name": "plate volume",
+      "pass": true,
+      "detail": "2.160000e-03 vs 2.160000e-03"
+    },
+    {
+      "name": "brass volume",
+      "pass": true,
+      "detail": "1.029000e-06 vs 1.029000e-06"
+    },
+    {
+      "name": "ceramic volume",
+      "pass": true,
+      "detail": "1.001663e-06 vs 1.001663e-06"
+    },
+    {
+      "name": "contact volume",
+      "pass": true,
+      "detail": "2.450000e-09 vs 2.450000e-09"
+    },
+    {
+      "name": "both faces populated",
+      "pass": true,
+      "detail": "faces = ['bottom', 'top']"
+    },
+    {
+      "name": "coaxial pair present",
+      "pass": true,
+      "detail": "1 bottom, 1 top"
+    },
+    {
+      "name": "no orphan nodes",
+      "pass": true,
+      "detail": "0 orphans"
+    },
+    {
+      "name": "nodes unique",
+      "pass": true,
+      "detail": "21243/21243"
+    }
+  ],
+  "mesh_ok": true,
+  "ok": true,
+  "rows": [
+    {
+      "f": 9500.0,
+      "abs_v2": 0.13623634852226163,
+      "p_load": 4.21825969515435e-06,
+      "p_in": 0.040496834947963564,
+      "il_db": 39.822877686608855,
+      "re_zin": 26.223916286794225,
+      "abs_zin": 2777.9948765022486,
+      "phase_deg": -89.45912713721658
+    },
+    {
+      "f": 9750.0,
+      "abs_v2": 0.18037537711511425,
+      "p_load": 7.394381061231746e-06,
+      "p_in": 0.04172094161727808,
+      "il_db": 37.51452273939309,
+      "re_zin": 38.69125646836847,
+      "abs_zin": 2696.487558502512,
+      "phase_deg": -89.17784831986773
+    },
+    {
+      "f": 10000.0,
+      "abs_v2": 0.18016287120584,
+      "p_load": 7.376968218439112e-06,
+      "p_in": 0.04258098360339848,
+      "il_db": 37.613377768153676,
+      "re_zin": 54.56016194454555,
+      "abs_zin": 2642.02445504385,
+      "phase_deg": -88.8167069249733
+    },
+    {
+      "f": 10250.0,
+      "abs_v2": 0.0962315573045914,
+      "p_load": 2.1046619593788314e-06,
+      "p_in": 0.043285851045576695,
+      "il_db": 43.13163609131333,
+      "re_zin": 39.83711770616171,
+      "abs_zin": 2599.001689525432,
+      "phase_deg": -89.121744280737
+    },
+    {
+      "f": 10500.0,
+      "abs_v2": 0.09876862777367239,
+      "p_load": 2.217100416430511e-06,
+      "p_in": 0.044471753654529635,
+      "il_db": 43.02298891788321,
+      "re_zin": 35.6383471992636,
+      "abs_zin": 2529.6956102503823,
+      "phase_deg": -89.19279045857809
+    }
+  ],
+  "v2_mean": 0.13835495638429593,
+  "v2_min": 0.0962315573045914,
+  "v2_max": 0.18037537711511425,
+  "p_load_mean": 4.6622742701269095e-06,
+  "il_mean": 40.221080640670436,
+  "il_min": 37.51452273939309,
+  "il_max": 43.13163609131333,
+  "re_zin_min": 26.223916286794225,
+  "abs_zin_mean": 2649.0408379648848,
+  "phase_deg_mean": -89.15364342427453,
+  "case": "contact_1um_e10gpa",
+  "wall_s": 73.77353531098925
+}

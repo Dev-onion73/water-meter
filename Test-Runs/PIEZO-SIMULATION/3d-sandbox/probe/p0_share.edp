@@ -1,0 +1,20 @@
+real rp=0.007; int nt=24;
+border Circ(t=0,2*pi){ x=rp*cos(t); y=rp*sin(t); label=5; }
+mesh Ta = buildmesh(Circ(nt));
+border Bo(t=0,2*pi){ x=0.05*cos(t); y=0.05*sin(t); label=1; }
+border Ho(t=2*pi,0){ x=rp*cos(t); y=rp*sin(t); label=5; }
+mesh Tb = buildmesh(Bo(40)+Ho(nt));
+cout << "|| Ta nv=" << Ta.nv << " nt=" << Ta.nt << " area=" << Ta.area << " ana=" << pi*rp*rp << endl;
+cout << "|| Tb nv=" << Tb.nv << " nt=" << Tb.nt << " area=" << Tb.area << " ana=" << pi*(0.05^2-rp^2) << endl;
+int nmatch=0, nonB=0;
+for(int i=0;i<Ta.nv;i++){
+  real x=Ta(i).x, y=Ta(i).y;
+  if(abs(sqrt(x*x+y*y)-rp)<1e-12){
+    nonB++;
+    int f=0;
+    for(int j=0;j<Tb.nv;j++){ if(abs(Tb(j).x-x)<1e-14 && abs(Tb(j).y-y)<1e-14){ f=1; break; } }
+    nmatch+=f;
+  }
+}
+cout << "|| Ta boundary nodes on r=rp: " << nonB << " matched in Tb: " << nmatch << endl;
+cout << "|| DONE" << endl;

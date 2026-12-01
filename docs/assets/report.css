@@ -1,0 +1,12 @@
+@page { size: A4; margin: 18mm 16mm; }
+body { font: 10.5pt/1.45 Georgia, "Times New Roman", serif; color: #111; max-width: 900px; margin: 0 auto; }
+h1 { font-size: 20pt; border-bottom: 2px solid #333; padding-bottom: 4mm; }
+h2 { font-size: 14pt; margin-top: 8mm; border-bottom: 1px solid #bbb; }
+h3 { font-size: 12pt; }
+table { width: 100%; border-collapse: collapse; margin: 4mm 0; font-size: 9pt; }
+th, td { border: 1px solid #999; padding: 2mm 2.5mm; vertical-align: top; }
+th { background: #eee; }
+code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; background: #f4f4f4; }
+pre { padding: 3mm; border-left: 3px solid #666; white-space: pre-wrap; }
+blockquote { border-left: 3px solid #999; margin-left: 0; padding-left: 4mm; color: #333; }
+a { color: #0645ad; text-decoration: none; }

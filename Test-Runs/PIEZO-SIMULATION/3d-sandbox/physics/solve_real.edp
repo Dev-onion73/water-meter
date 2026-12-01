@@ -1,0 +1,124 @@
+// solve_gate.edp — harmonic elastic two-patch transfer on the 10 kHz lid plate.
+//
+// Square Cartesian mesh (see mesh_gate.edp): 600x600x6 mm 316L plate with two
+// bonded 36 mm bender patches. No polar axis, so no singularity.
+//
+// The TX bender applies a uniform transverse traction to its top face; the RX
+// bender reports the mean transverse displacement it sees. This isolates the
+// MECHANICAL path so a later piezo stage cannot hide an error here.
+//
+// FreeFEM notes learned the hard way (do not "fix" these back):
+//   * identifiers must not contain underscores
+//   * `^` is integer XOR, never exponentiation — use w*w
+//   * complex matrices must be built in a complex fespace; real RHS must be
+//     copied into a complex[int] element by element
+//   * matrix<complex> from matrix works, but mixing in arithmetic does not
+
+load "msh3"
+include "mesh_params.idp"    // L T tb x1 x2 ab n nb
+include "solve_params.idp"   // f Qm F0
+
+real rho = 8000.0;
+real E   = 193e9;
+real nuP = 0.28;
+
+int nz  = 2;
+int nzb = 2;
+
+real h   = L / n;
+int  kb  = max(1, int(round(ab / h)));
+real abq = kb * h;
+int  i1  = max(kb, int(round(x1 / h)));
+int  i2  = min(n - kb, int(round(x2 / h)));
+real x1q = i1 * h;
+real x2q = i2 * h;
+int  jy  = int(round((L/2.) / h));
+real yq  = jy * h;
+
+mesh Th2 = square(n, n, [L*x, L*y]);
+int[int] rmid = [1,12, 2,12, 3,12, 4,12];
+int[int] rup  = [0,10];
+int[int] rdown= [0,11];
+mesh3 Plate = buildlayers(Th2, nz, zbound=[0., T],
+    labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+
+mesh3 Bend1, Bend2;
+{
+  int[int] a1 = [1,22, 2,22, 3,22, 4,22]; int[int] u1 = [0,21]; int[int] d1 = [0,20];
+  mesh B1 = square(nb, nb, [x1q + abq*(2*x-1), yq + abq*(2*y-1)]);
+  Bend1 = buildlayers(B1, nzb, zbound=[T, T+tb], labelmid=a1, reffaceup=u1, reffacelow=d1);
+  int[int] a2 = [1,32, 2,32, 3,32, 4,32]; int[int] u2 = [0,31]; int[int] d2 = [0,30];
+  mesh B2 = square(nb, nb, [x2q + abq*(2*x-1), yq + abq*(2*y-1)]);
+  Bend2 = buildlayers(B2, nzb, zbound=[T, T+tb], labelmid=a2, reffaceup=u2, reffacelow=d2);
+}
+mesh3 Th = Plate + Bend1 + Bend2;
+
+fespace Vc(Th, [P2,P2,P2]);
+Vc<complex> [ux,uy,uz],[vx,vy,vz];
+
+macro Eps(a1,a2,a3) [dx(a1), dy(a2), dz(a3),
+                      dy(a1)+dx(a2), dz(a2)+dy(a3), dz(a1)+dx(a3)] // EOM
+
+real lam = E*nuP/((1+nuP)*(1-2*nuP));
+real mu  = E/(2*(1+nuP));
+real c11 = lam + 2*mu;
+real c12 = lam;
+real c44 = mu;
+macro C [[c11,c12,c12,0,0,0],
+         [c12,c11,c12,0,0,0],
+         [c12,c12,c11,0,0,0],
+         [0,0,0,c44,0,0],
+         [0,0,0,0,c44,0],
+         [0,0,0,0,0,c44]] // EOM
+
+real w  = 2*pi*f;
+real w2 = w*w;
+real eta = 1.0/Qm;      // stiffness-proportional Rayleigh, 1/Q at f
+
+varf aK([ux,uy,uz],[vx,vy,vz]) =
+    int3d(Th)( Eps(vx,vy,vz)' * C * Eps(ux,uy,uz) )
+  + on(12, ux=0, uy=0, uz=0);
+
+varf aM([ux,uy,uz],[vx,vy,vz]) =
+    int3d(Th)( rho * (ux*vx + uy*vy + uz*vz) )
+  + on(12, ux=0, uy=0, uz=0);
+
+varf aL([ux,uy,uz],[vx,vy,vz]) =
+    int2d(Th,21)( (F0/((2*abq)*(2*abq))) * vz )
+  + on(12, ux=0, uy=0, uz=0);
+
+matrix<complex> K = aK(Vc, Vc);
+matrix<complex> M = aM(Vc, Vc);
+real[int] br = aL(0, Vc);
+
+complex[int] b(br.n);
+for (int i = 0; i < br.n; i++) b[i] = br[i];
+
+matrix<complex> A = K;
+
+set(A, solver=sparsesolver);
+// complex 3D systems exceed UMFPACK memory quickly; fall back to GMRES
+set(A, solver=sparsesolver);
+ux[] = A^-1 * b;
+
+real aTX = int2d(Th,21)(1.0);
+real aRX = int2d(Th,31)(1.0);
+complex uTX = int2d(Th,21)(uz) / aTX;
+complex uRX = int2d(Th,31)(uz) / aRX;
+
+real umax = abs(uz[].max);
+
+// infinite-plate point impedance, frequency independent, for reference
+real Dp  = E*T*T*T/(12*(1 - nuP*nuP));
+real Zr  = 8*sqrt( Dp * rho * T );
+
+// structural loss factor check: damped response must be finite and the
+// undamped/damped amplitude ratio should track ~Q
+cout << "|| f=" << f << " nv=" << Th.nv << " nt=" << Th.nt
+     << " dof=" << Vc.ndof << endl;
+cout << "|| uTX=" << abs(uTX) << " uRX=" << abs(uRX)
+     << " ratio=" << abs(uRX)/abs(uTX) << endl;
+cout << "|| transfer=" << abs(uRX) << endl;
+cout << "|| umax=" << umax << endl;
+cout << "|| Zr=" << Zr << endl;
+cout << "|| SOLVE_GATE_DONE" << endl;

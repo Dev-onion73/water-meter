@@ -1,0 +1,37 @@
+load "msh3"
+real R=0.050, rp=0.007;
+int nt=40;
+int nrIn=max(2,int(rp*400)), nrOut=max(2,int((R-rp)*40));
+border Cin1(t=0,1){ x=rp*t; y=0; label=1; }
+border Cin2(t=0,pi/2){ x=rp*cos(t); y=rp*sin(t); label=2; }
+border Cin3(t=0,1){ x=0; y=rp*(1-t); label=3; }
+border Cout1(t=0,1){ x=rp+(R-rp)*t; y=0; label=1; }
+border Cout2(t=0,pi/2){ x=R*cos(t); y=R*sin(t); label=2; }
+border Cout3(t=0,1){ x=0; y=R-rp*t; label=3; }
+border Cinarc(t=0,1){ x=rp*sin(t*pi/2); y=rp*cos(t*pi/2); label=4; }
+mesh Tha = buildmesh(Cin1(nrIn)+Cin2(nt)+Cin3(nrIn));
+mesh Thb = buildmesh(Cout1(nrOut)+Cout2(nt)+Cout3(nrOut)+Cinarc(nt));
+cout << "|| Tha nv=" << Tha.nv << " nt=" << Tha.nt << " area=" << Tha.area << " ana=" << pi*rp*rp/4 << " rel=" << (Tha.area-pi*rp*rp/4)/(pi*rp*rp/4) << endl;
+cout << "|| Thb nv=" << Thb.nv << " nt=" << Thb.nt << " area=" << Thb.area << " ana=" << pi*(R*R-rp*rp)/4 << " rel=" << (Thb.area-pi*(R*R-rp*rp)/4)/(pi*(R*R-rp*rp)/4) << endl;
+mesh Th2 = Tha + Thb;
+cout << "|| Th2 nv=" << Th2.nv << " (sum=" << Tha.nv+Thb.nv << ") nt=" << Th2.nt << " (sum=" << Tha.nt+Thb.nt << ") area=" << Th2.area << " ana=" << pi*R*R/4 << " rel=" << (Th2.area-pi*R*R/4)/(pi*R*R/4) << endl;
+int non=0; for(int i=0;i<Th2.nv;i++){ real d=abs(sqrt(Th2(i).x^2+Th2(i).y^2)-rp); if(d<1e-12) non++; }
+cout << "|| nodes on r=rp circle: " << non << endl;
+real tAtop = int2d(Th2)(1.0) ;
+cout << "|| DONE2D" << endl;
+real tep=30e-6, tpzt=400e-6, tpl=6e-3;
+int[int] rup=[0,7], rdown=[0,8], rmid=[1,11,2,22,3,33,4,44];
+int[int] rupP=[0,71], rdownP=[0,81], rmidP=[1,11,2,22,3,33,4,44];
+mesh3 Spl = buildlayers(Th2, 12, zbound=[0.,tpl], labelmid=rmid, reffaceup=rup, reffacelow=rdown);
+mesh3 Sep1 = buildlayers(Tha, 1, zbound=[-tep,0.], labelmid=rmidP, reffaceup=rupP, reffacelow=rdownP);
+mesh3 Spz1 = buildlayers(Tha, 3, zbound=[-tep-tpzt,-tep], labelmid=rmidP, reffaceup=rupP, reffacelow=rdownP);
+mesh3 Th = Spl + Sep1 + Spz1;
+cout << "|| merged nv=" << Th.nv << " nt=" << Th.nt << endl;
+fespace Q1(Th,P1); Q1 one=1.0;
+real vol=int3d(Th)(one);
+real vana = (pi*R*R/4)*tpl + (pi*rp*rp/4)*(tep+tpzt);
+cout << "|| vol=" << vol << " analytic=" << vana << " relerr=" << (vol-vana)/vana << endl;
+cout << "|| A(71 top PZT1)=" << int2d(Th,71)(one) << " ana=" << pi*rp*rp/4 << endl;
+cout << "|| A(81 bot PZT1)=" << int2d(Th,81)(one) << " ana=" << pi*rp*rp/4 << endl;
+cout << "|| A(7 top plate)=" << int2d(Th,7)(one) << " ana=" << pi*R*R/4 << endl;
+cout << "|| DONE" << endl;

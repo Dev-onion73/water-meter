@@ -1,0 +1,290 @@
+[
+  {
+    "tag": "nz2",
+    "n": 60,
+    "nz": 2,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 7.0,
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 4.01e-16"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "bender volume",
+        "pass": true,
+        "detail": "4.000000e-07 vs 4.000000e-07 (2 patches)"
+      },
+      {
+        "name": "patches disjoint",
+        "pass": true,
+        "detail": "2 patches, 1 pairs"
+      },
+      {
+        "name": "TX bond nodes shared",
+        "pass": true,
+        "detail": "9/9"
+      },
+      {
+        "name": "RX bond nodes shared",
+        "pass": true,
+        "detail": "9/9"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "11181/11181"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      }
+    ],
+    "mesh_ok": true,
+    "dof_u": 33543,
+    "nhex": 7208,
+    "patch_mm": 20.0,
+    "layout": "pair",
+    "candidate": null,
+    "patch_names": [
+      "TX",
+      "RX"
+    ],
+    "h_over_T": 1.6666666666666667,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "rows": [
+      {
+        "f": 10000.0,
+        "abs_v2": 3.440361669455076e-05,
+        "re_zin": 45.48264383487837,
+        "p_load": 1.1836088416655718e-11,
+        "p_in": 0.00018969908520979342,
+        "il_db": 72.04857035865624,
+        "v2_all": {
+          "RX": 3.440361669455076e-05
+        },
+        "p_load_all": {
+          "RX": 1.1836088416655718e-11
+        },
+        "p_load_total": 1.1836088416655718e-11
+      }
+    ],
+    "v2_mean": 3.440361669455076e-05,
+    "v2_min": 3.440361669455076e-05,
+    "v2_max": 3.440361669455076e-05,
+    "p_load_mean": 1.1836088416655718e-11,
+    "p_load_total_mean": 1.1836088416655718e-11,
+    "receivers": [
+      "RX"
+    ],
+    "il_mean": 72.04857035865624,
+    "il_min": 72.04857035865624,
+    "il_max": 72.04857035865624,
+    "re_zin_min": 45.48264383487837,
+    "ok": true,
+    "peak_rss_gb": 0.855068
+  },
+  {
+    "tag": "nz4",
+    "n": 60,
+    "nz": 4,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 7.0,
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 4.01e-16"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "bender volume",
+        "pass": true,
+        "detail": "4.000000e-07 vs 4.000000e-07 (2 patches)"
+      },
+      {
+        "name": "patches disjoint",
+        "pass": true,
+        "detail": "2 patches, 1 pairs"
+      },
+      {
+        "name": "TX bond nodes shared",
+        "pass": true,
+        "detail": "9/9"
+      },
+      {
+        "name": "RX bond nodes shared",
+        "pass": true,
+        "detail": "9/9"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "18623/18623"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      }
+    ],
+    "mesh_ok": true,
+    "dof_u": 55869,
+    "nhex": 14408,
+    "patch_mm": 20.0,
+    "layout": "pair",
+    "candidate": null,
+    "patch_names": [
+      "TX",
+      "RX"
+    ],
+    "h_over_T": 1.6666666666666667,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "rows": [
+      {
+        "f": 10000.0,
+        "abs_v2": 4.2317832838860324e-05,
+        "re_zin": 48.39652862306837,
+        "p_load": 1.7907989761777253e-11,
+        "p_in": 0.00019003733036704885,
+        "il_db": 70.25792083427474,
+        "v2_all": {
+          "RX": 4.2317832838860324e-05
+        },
+        "p_load_all": {
+          "RX": 1.7907989761777253e-11
+        },
+        "p_load_total": 1.7907989761777253e-11
+      }
+    ],
+    "v2_mean": 4.2317832838860324e-05,
+    "v2_min": 4.2317832838860324e-05,
+    "v2_max": 4.2317832838860324e-05,
+    "p_load_mean": 1.7907989761777253e-11,
+    "p_load_total_mean": 1.7907989761777253e-11,
+    "receivers": [
+      "RX"
+    ],
+    "il_mean": 70.25792083427474,
+    "il_min": 70.25792083427474,
+    "il_max": 70.25792083427474,
+    "re_zin_min": 48.39652862306837,
+    "ok": true,
+    "peak_rss_gb": 2.007044
+  },
+  {
+    "tag": "nz6",
+    "n": 60,
+    "nz": 6,
+    "nzb": 1,
+    "q": 30.0,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 7.0,
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 4.01e-16"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "bender volume",
+        "pass": true,
+        "detail": "4.000000e-07 vs 4.000000e-07 (2 patches)"
+      },
+      {
+        "name": "patches disjoint",
+        "pass": true,
+        "detail": "2 patches, 1 pairs"
+      },
+      {
+        "name": "TX bond nodes shared",
+        "pass": true,
+        "detail": "9/9"
+      },
+      {
+        "name": "RX bond nodes shared",
+        "pass": true,
+        "detail": "9/9"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "26065/26065"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      }
+    ],
+    "mesh_ok": true,
+    "dof_u": 78195,
+    "nhex": 21608,
+    "patch_mm": 20.0,
+    "layout": "pair",
+    "candidate": null,
+    "patch_names": [
+      "TX",
+      "RX"
+    ],
+    "h_over_T": 1.6666666666666667,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "rows": [
+      {
+        "f": 10000.0,
+        "abs_v2": 4.421071357189933e-05,
+        "re_zin": 49.20795177341952,
+        "p_load": 1.9545871945365236e-11,
+        "p_in": 0.00019009476095703997,
+        "il_db": 69.8791509863631,
+        "v2_all": {
+          "RX": 4.421071357189933e-05
+        },
+        "p_load_all": {
+          "RX": 1.9545871945365236e-11
+        },
+        "p_load_total": 1.9545871945365236e-11
+      }
+    ],
+    "v2_mean": 4.421071357189933e-05,
+    "v2_min": 4.421071357189933e-05,
+    "v2_max": 4.421071357189933e-05,
+    "p_load_mean": 1.9545871945365236e-11,
+    "p_load_total_mean": 1.9545871945365236e-11,
+    "receivers": [
+      "RX"
+    ],
+    "il_mean": 69.8791509863631,
+    "il_min": 69.8791509863631,
+    "il_max": 69.8791509863631,
+    "re_zin_min": 49.20795177341952,
+    "ok": true,
+    "peak_rss_gb": 3.587176
+  }
+]

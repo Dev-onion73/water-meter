@@ -16,6 +16,11 @@ function comps = create_access_cover(cfg, opening)
         return;
     end
 
+    mat = cfg.materials.cover;
+    if isfield(cfg.cover, 'material') && ~isempty(cfg.cover.material)
+        mat = cfg.cover.material;
+    end
+
     tr = cfg.roof.thickness;
     D  = cfg.cavity.internal(3);
 
@@ -49,5 +54,5 @@ function comps = create_access_cover(cfg, opening)
                 cfg.mm.cover.thickness_mm, cfg.mm.cover.clearance_mm));
 
     comps{end+1} = box_component([cfg.id '.COVER'], 'Access cover', 'cover', ...
-        cfg.materials.cover, origin, size, 'solid', prov);
+        mat, origin, size, 'solid', prov);
 end

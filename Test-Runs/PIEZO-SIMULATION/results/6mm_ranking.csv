@@ -1,0 +1,4 @@
+rank,candidate,peak_MHz,V2,Pload_W,ReZ_ohm,mesh,note
+reference,PZT-4_14mm,5.1,1.6193,0.02622,1.935,160/80,benchmark
+1,atomizer_20mm_proxy,2.6,1.2324,0.01519,9.431,160/80,PZT-4 proxy
+2,atomizer_25mm_proxy,2.0,1.1467,0.01315,18.14,160/80,PZT-4 proxy

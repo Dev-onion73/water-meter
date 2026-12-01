@@ -1,0 +1,9 @@
+{
+  "frequency_hz": 10000.0,
+  "thickness_m": 0.006,
+  "steel_absorption_db_upper": 0.2,
+  "old_0_004_db_status": "rounding residual of the energy-chain decomposition; not a mass-law transmission",
+  "mass_law_air_db_for_context": 71.2,
+  "mass_law_note": "A 6 mm steel plate in air has a mass-law TL near 71 dB at 10 kHz; the bonded path is not air-loaded.",
+  "status": "steel absorption is negligible; the link loss is transducer conversion, mismatch and contact"
+}

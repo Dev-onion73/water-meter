@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidence index — water-meter lid telemetry</title><style>
+:root{--bg:#0b0e12;--panel:#141a22;--line:#253140;--text:#dfe7ef;--muted:#8fa3b8;--accent:#4cc9f0;--good:#42d392;--warn:#ffb454;--bad:#ff6b6b;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:28px 6vw 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111823,#0b0e12)}
+header h1{margin:0 0 6px;font-size:clamp(22px,3vw,36px)}header p{margin:0;color:var(--muted);max-width:90ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6vw;border-bottom:1px solid var(--line);background:#0d131b;position:sticky;top:0;z-index:5}
+nav a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px}nav a:hover{color:var(--text);border-color:var(--accent)}
+main{padding:24px 6vw 60px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.good{color:var(--good);border-color:#2c6a52;background:#0e241c}.warn{color:var(--warn);border-color:#6a512c;background:#241d0e}.bad{color:var(--bad);border-color:#6a2c2c;background:#240e0e}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#18212c;color:#cfe2f3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+code{background:#0a0f15;border:1px solid var(--line);padding:1px 5px;border-radius:6px;font-size:12px}
+figure{margin:0}figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+button{background:#18212c;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+svg{width:100%;height:auto;background:#0a0f15;border:1px solid var(--line);border-radius:14px}
+.node{cursor:pointer}.node:hover rect,.node:hover circle{stroke:var(--accent);stroke-width:3}
+.layer{transition:opacity .2s}.dim{opacity:.12}
+#detail{min-height:92px;border-left:3px solid var(--accent)}
+.flow{stroke-dasharray:8 6;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}
+footer{padding:20px 6vw;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style></head>
+<body><header><h1>Evidence index</h1><p>Sealed 6 mm 316L water-meter lid · acoustic in · LoRa out · conference evidence set</p></header>
+
+<nav>
+<a href="index.html">Index</a>
+<a href="system-overview.html">System flow</a>
+<a href="lid-assembly.html">Lid assembly</a>
+<a href="antenna.html">Antenna</a>
+<a href="acoustic-convergence.html">Convergence</a>
+<a href="contact.html">Contact</a>
+<a href="energy.html">Energy</a>
+<a href="prior-art.html">Prior art</a>
+<a href="evidence-map.html">Evidence map</a>
+<a href="../../docs/REPORT.md">Report</a>
+</nav>
+<main><div class='grid'><div class='card'><h2><a href='system-overview.html'>Complete system and signal flow</a></h2><p class='muted'>Physical stack, acoustic path, tag, LoRa, power, timing, loss, evidence.</p></div><div class='card'><h2><a href='lid-assembly.html'>Lid assembly</a></h2><p class='muted'>KSP600 tray, frame, pavers, tag, boss, piezo, dry contact.</p></div><div class='card'><h2><a href='antenna.html'>Antenna</a></h2><p class='muted'>133 mm dipole, feed, mismatch, simulated pattern, height sweep.</p></div><div class='card'><h2><a href='acoustic-convergence.html'>Acoustic convergence</a></h2><p class='muted'>240 mm coupon vs 600 mm lid, 5% gate, negative result.</p></div><div class='card'><h2><a href='contact.html'>Dry-contact sensitivity</a></h2><p class='muted'>Stiff vs compliant contact; air-model warning.</p></div><div class='card'><h2><a href='energy.html'>Energy</a></h2><p class='muted'>Tag and pit budgets, battery options.</p></div><div class='card'><h2><a href='prior-art.html'>Prior art</a></h2><p class='muted'>Schaechtle 2026 and key patents.</p></div><div class='card'><h2><a href='evidence-map.html'>Evidence map</a></h2><p class='muted'>Claim IDs, status, and source files.</p></div></div>
+<div class='card' style='margin-top:16px'><h2>Status in one line</h2>
+<p><span class='badge good'>240 mm narrow: converged 36.5 dB</span>
+<span class='badge bad'>600 mm lid: not converged</span>
+<span class='badge warn'>dry clamp: simulated, not measured</span>
+<span class='badge'>no bench S21</span></p></div>
+<div class='card' style='margin-top:16px'><h2>Read the paper evidence</h2>
+<p><a href='../../docs/REPORT.md'>Master report</a> · <a href='../../docs/CLAIMS.md'>Claims</a> · <a href='../../docs/NUMBERS.md'>Numbers</a> · <a href='../../docs/LIMITATIONS.md'>Limitations</a></p></div>
+</main>
+<footer>Public paper evidence · <a href="../../docs/README.md">docs</a> · <a href="../README.md">.results</a> · no bench measurement</footer>
+<script></script></body></html>

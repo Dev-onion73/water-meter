@@ -1,0 +1,9 @@
+load "msh3"
+mesh3 Th = readmesh3("/run/media/Monke/SN_data/Projects/water-meter/Test-Runs/PIEZO-SIMULATION/3d-sandbox/probe/cube.mesh");
+cout << "|| nv=" << Th.nv << " nt=" << Th.nt << " nbe=" << Th.nbe << endl;
+fespace Q1(Th,P1); Q1 one=1.;
+cout << "|| vol=" << int3d(Th)(one) << " (expect 1)" << endl;
+for(int i=0;i<Th.nbe;i++) cout << "|| face label " << Th.be(i).label << " area=" << int2d(Th,Th.be(i).label)(one) << endl;
+fespace Vh(Th,[P2,P2,P2]);
+cout << "|| P2vec ndof=" << Vh.ndof << endl;
+cout << "|| DONE" << endl;

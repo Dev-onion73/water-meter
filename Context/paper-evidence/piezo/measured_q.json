@@ -1,0 +1,92 @@
+{
+  "measured": {
+    "fs": 9999.977763770508,
+    "fp": 10100.025331742088,
+    "Rm": 2201.0548178692625,
+    "Q": 44.946477340225535,
+    "k2": 0.024809290822557527,
+    "k": 0.157509653109127,
+    "warnings": []
+  },
+  "model_assumed_q": 30.0,
+  "model_at_measured_q": {
+    "tag": "Q44.9",
+    "n": 60,
+    "nz": 4,
+    "nzb": 1,
+    "q": 44.946477340225535,
+    "z_load": 50.0,
+    "vin": 1.0,
+    "mem_cap_gb": 7.0,
+    "mesh_checks": [
+      {
+        "name": "total volume",
+        "pass": true,
+        "detail": "rel 8.42e-15"
+      },
+      {
+        "name": "plate volume",
+        "pass": true,
+        "detail": "2.160000e-03 vs 2.160000e-03"
+      },
+      {
+        "name": "bender volume",
+        "pass": true,
+        "detail": "2.719500e-06 vs 2.719500e-06 (2 patches)"
+      },
+      {
+        "name": "patches disjoint",
+        "pass": true,
+        "detail": "2 patches, 1 pairs"
+      },
+      {
+        "name": "TX bond nodes shared",
+        "pass": true,
+        "detail": "25/25"
+      },
+      {
+        "name": "RX bond nodes shared",
+        "pass": true,
+        "detail": "25/25"
+      },
+      {
+        "name": "nodes unique",
+        "pass": true,
+        "detail": "18705/18705"
+      },
+      {
+        "name": "no orphan nodes",
+        "pass": true,
+        "detail": "0 orphans"
+      }
+    ],
+    "mesh_ok": true,
+    "dof_u": 56115,
+    "nhex": 14464,
+    "patch_mm": 35.0,
+    "t_pzt_mm": 0.69,
+    "layout": "pair",
+    "candidate": null,
+    "patch_names": [
+      "TX",
+      "RX"
+    ],
+    "h_over_T": 1.6666666666666667,
+    "thickness_tag": "6mm-assumed",
+    "material_tag": "pzt4-block-proxy",
+    "v2_mean": 0.00042623050179219275,
+    "v2_min": 0.00028992448407119166,
+    "v2_max": 0.0006067133152235265,
+    "p_load_mean": 1.9118940972366743e-09,
+    "p_load_total_mean": 1.9118940972366743e-09,
+    "receivers": [
+      "RX"
+    ],
+    "il_mean": 53.952687165615664,
+    "il_min": 50.772191444528964,
+    "il_max": 56.963397008757624,
+    "re_zin_min": 15.315149685993715,
+    "ok": true,
+    "peak_rss_gb": 2.031388
+  }
+}

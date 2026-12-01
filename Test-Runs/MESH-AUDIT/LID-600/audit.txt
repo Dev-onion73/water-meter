@@ -1,0 +1,25 @@
+LID 600x600 mesh audit
+======================
+
+grid      115 x 115 x 110 = 1454750 cells
+cell size 3.0 mm in-plane, 0.6 mm vertical
+
+material         cells     volume m3
+air             864278       0.27358
+bedding         216141       0.00711
+paver           184320       0.01926
+tag              82524       0.00234
+steel           101736       0.00409
+piezo              512       0.00000
+boss              5239       0.00001
+
+stack (mm):
+    -6.0 ..    0.0   316L tray floor
+     0.0 ..   20.0   bedding
+    20.0 ..   80.0   pavers (3x3 grid)
+    78.4 ..   80.0   PCB recess in the tag block
+     0.0 ..    1.2   piezo, 35 mm plate / 25 mm ceramic
+     1.2 ..   20.0   boss, 25 x 19 mm
+    80.0           antenna plane
+
+dipole: 133.0 x 12.0 mm, 4.0 mm gap, at z = 80.0 mm

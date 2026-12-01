@@ -1,0 +1,82 @@
+[
+  {
+    "n": 1,
+    "title": "Executive summary",
+    "file": "sections/01-executive-summary.md"
+  },
+  {
+    "n": 2,
+    "title": "Problem and scope",
+    "file": "sections/02-problem-and-scope.md"
+  },
+  {
+    "n": 3,
+    "title": "System architecture and signal flow",
+    "file": "sections/03-system-architecture-and-signal-flow.md"
+  },
+  {
+    "n": 4,
+    "title": "RF physics: the lid is a Faraday cage",
+    "file": "sections/04-rf-physics-the-lid-is-a-faraday-cage.md"
+  },
+  {
+    "n": 5,
+    "title": "Acoustic physics: steel is not the barrier",
+    "file": "sections/05-acoustic-physics-steel-is-not-the-barrier.md"
+  },
+  {
+    "n": 6,
+    "title": "Lid geometry and assumptions",
+    "file": "sections/06-lid-geometry-and-assumptions.md"
+  },
+  {
+    "n": 7,
+    "title": "Antenna design and simulation",
+    "file": "sections/07-antenna-design-and-simulation.md"
+  },
+  {
+    "n": 8,
+    "title": "Acoustic model and the 240 mm coupon",
+    "file": "sections/08-acoustic-model-and-the-240-mm-coupon.md"
+  },
+  {
+    "n": 9,
+    "title": "The 600 mm lid and the convergence failure",
+    "file": "sections/09-the-600-mm-lid-and-the-convergence-failure.md"
+  },
+  {
+    "n": 10,
+    "title": "Dry-clamp contact study",
+    "file": "sections/10-dry-clamp-contact-study.md"
+  },
+  {
+    "n": 11,
+    "title": "Energy, protocol, and cold wake",
+    "file": "sections/11-energy-protocol-and-cold-wake.md"
+  },
+  {
+    "n": 12,
+    "title": "Prior art and novelty",
+    "file": "sections/12-prior-art-and-novelty.md"
+  },
+  {
+    "n": 13,
+    "title": "Claim ledger",
+    "file": "sections/13-claim-ledger.md"
+  },
+  {
+    "n": 14,
+    "title": "Limitations and TRL",
+    "file": "sections/14-limitations-and-trl.md"
+  },
+  {
+    "n": 15,
+    "title": "Reproducibility and file map",
+    "file": "sections/15-reproducibility-and-file-map.md"
+  },
+  {
+    "n": 16,
+    "title": "Conference submission",
+    "file": "sections/16-conference-submission.md"
+  }
+]

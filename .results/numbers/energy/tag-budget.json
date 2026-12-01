@@ -1,0 +1,25 @@
+{
+  "readings_10yr": 87660,
+  "energy_per_reading_uj": 10132.282008226823,
+  "tag_energy_j": 2781.6518408411634,
+  "tag_capacity_mah": 268.29203711816774,
+  "battery_options": [
+    {
+      "cell": "CR2032",
+      "capacity_mah": 225,
+      "verdict": "fails at about 8 years"
+    },
+    {
+      "cell": "CR2477",
+      "capacity_mah": 1000,
+      "verdict": "covers 10 years with margin"
+    },
+    {
+      "cell": "AA Li-SOCl2",
+      "capacity_mah": 2600,
+      "verdict": "covers 10 years"
+    }
+  ],
+  "assumptions": "14 dBm, 280 ms airtime, hourly reading, stated MCU and listen currents",
+  "status": "arithmetic budget, not a measured current profile"
+}

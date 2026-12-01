@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lid assembly — water-meter lid telemetry</title><style>
+:root{--bg:#0b0e12;--panel:#141a22;--line:#253140;--text:#dfe7ef;--muted:#8fa3b8;--accent:#4cc9f0;--good:#42d392;--warn:#ffb454;--bad:#ff6b6b;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:28px 6vw 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111823,#0b0e12)}
+header h1{margin:0 0 6px;font-size:clamp(22px,3vw,36px)}header p{margin:0;color:var(--muted);max-width:90ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6vw;border-bottom:1px solid var(--line);background:#0d131b;position:sticky;top:0;z-index:5}
+nav a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px}nav a:hover{color:var(--text);border-color:var(--accent)}
+main{padding:24px 6vw 60px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.good{color:var(--good);border-color:#2c6a52;background:#0e241c}.warn{color:var(--warn);border-color:#6a512c;background:#241d0e}.bad{color:var(--bad);border-color:#6a2c2c;background:#240e0e}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#18212c;color:#cfe2f3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+code{background:#0a0f15;border:1px solid var(--line);padding:1px 5px;border-radius:6px;font-size:12px}
+figure{margin:0}figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+button{background:#18212c;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+svg{width:100%;height:auto;background:#0a0f15;border:1px solid var(--line);border-radius:14px}
+.node{cursor:pointer}.node:hover rect,.node:hover circle{stroke:var(--accent);stroke-width:3}
+.layer{transition:opacity .2s}.dim{opacity:.12}
+#detail{min-height:92px;border-left:3px solid var(--accent)}
+.flow{stroke-dasharray:8 6;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}
+footer{padding:20px 6vw;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style></head>
+<body><header><h1>Lid assembly</h1><p>Sealed 6 mm 316L water-meter lid · acoustic in · LoRa out · conference evidence set</p></header>
+
+<nav>
+<a href="index.html">Index</a>
+<a href="system-overview.html">System flow</a>
+<a href="lid-assembly.html">Lid assembly</a>
+<a href="antenna.html">Antenna</a>
+<a href="acoustic-convergence.html">Convergence</a>
+<a href="contact.html">Contact</a>
+<a href="energy.html">Energy</a>
+<a href="prior-art.html">Prior art</a>
+<a href="evidence-map.html">Evidence map</a>
+<a href="../../docs/REPORT.md">Report</a>
+</nav>
+<main>
+<div class='grid'>
+<div class='card'><h2>KSP600 section</h2>
+<svg viewBox='0 0 900 480'>
+<rect x='40' y='40' width='820' height='40' fill='#5b4a3a' stroke='#8fa3b8'/><text x='55' y='65' fill='#dfe7ef' font-size='13'>pavers 50–60 mm (3 × 3 grid)</text>
+<rect x='40' y='80' width='820' height='28' fill='#3b4b5a' stroke='#8fa3b8'/><text x='55' y='99' fill='#dfe7ef' font-size='13'>bedding 20 mm (assumed)</text>
+<rect x='40' y='108' width='820' height='26' fill='#7c8b99' stroke='#dfe7ef'/><text x='55' y='126' fill='#0b0e12' font-size='13'>6 mm 316L tray floor (assumed)</text>
+<rect x='40' y='134' width='820' height='120' fill='#0d131b' stroke='#253140'/><text x='55' y='200' fill='#8fa3b8' font-size='13'>pit cavity / air</text>
+<rect x='375' y='134' width='150' height='38' fill='#18212c' stroke='#4cc9f0'/><text x='385' y='158' fill='#dfe7ef' font-size='12'>Ø25 boss</text>
+<rect x='350' y='172' width='200' height='18' fill='#4cc9f0'/><text x='360' y='185' fill='#0b0e12' font-size='12'>b35 piezo: 35 mm brass / 25 mm ceramic</text>
+<rect x='350' y='190' width='200' height='10' fill='#ff6b6b'/><text x='560' y='199' fill='#ff6b6b' font-size='12'>dry contact layer</text>
+<text x='55' y='235' fill='#ffb454' font-size='12'>Tag replaces one 200 mm paver; antenna plane z=80 mm = paving surface.</text>
+</svg>
+<p class='small muted'>The tray-bottom thickness is not stated by the datasheet. 6 mm is an assumption. The KSP600 clear opening is 600 mm; the R2 pit is 550 mm wide.</p>
+</div>
+<div class='card'><h2>Dimensions</h2>
+<table><tr><th>item</th><th>value</th></tr>
+<tr><td>clear opening</td><td>600 × 600 mm</td></tr>
+<tr><td>visible frame</td><td>700 × 700 mm</td></tr>
+<tr><td>overall flange</td><td>800 × 800 mm</td></tr>
+<tr><td>tray depth</td><td>80 mm</td></tr>
+<tr><td>frame depth</td><td>98 mm</td></tr>
+<tr><td>tray floor</td><td>6 mm assumption</td></tr>
+<tr><td>paver / bedding</td><td>50–60 / 20 mm</td></tr>
+<tr><td>boss / piezo</td><td>Ø25 / Ø35</td></tr>
+</table></div></div>
+<div class='card' style='margin-top:16px'><h2>What the assembly does not show</h2>
+<p>No full KSP600 acoustic model exists. The box/lid model is a bare plate. The contact is a perfect bond in the baseline. The clamp, frame seating, tag body, battery, and pavers are not in the acoustic mesh.</p></div>
+</main>
+<footer>Public paper evidence · <a href="../../docs/README.md">docs</a> · <a href="../README.md">.results</a> · no bench measurement</footer>
+<script></script></body></html>
