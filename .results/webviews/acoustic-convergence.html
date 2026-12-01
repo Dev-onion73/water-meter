@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acoustic convergence — water-meter lid telemetry</title><style>
+:root{--bg:#0b0e12;--panel:#141a22;--line:#253140;--text:#dfe7ef;--muted:#8fa3b8;--accent:#4cc9f0;--good:#42d392;--warn:#ffb454;--bad:#ff6b6b;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:28px 6vw 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111823,#0b0e12)}
+header h1{margin:0 0 6px;font-size:clamp(22px,3vw,36px)}header p{margin:0;color:var(--muted);max-width:90ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6vw;border-bottom:1px solid var(--line);background:#0d131b;position:sticky;top:0;z-index:5}
+nav a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px}nav a:hover{color:var(--text);border-color:var(--accent)}
+main{padding:24px 6vw 60px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.good{color:var(--good);border-color:#2c6a52;background:#0e241c}.warn{color:var(--warn);border-color:#6a512c;background:#241d0e}.bad{color:var(--bad);border-color:#6a2c2c;background:#240e0e}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#18212c;color:#cfe2f3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+code{background:#0a0f15;border:1px solid var(--line);padding:1px 5px;border-radius:6px;font-size:12px}
+figure{margin:0}figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+button{background:#18212c;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+svg{width:100%;height:auto;background:#0a0f15;border:1px solid var(--line);border-radius:14px}
+.node{cursor:pointer}.node:hover rect,.node:hover circle{stroke:var(--accent);stroke-width:3}
+.layer{transition:opacity .2s}.dim{opacity:.12}
+#detail{min-height:92px;border-left:3px solid var(--accent)}
+.flow{stroke-dasharray:8 6;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}
+footer{padding:20px 6vw;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style></head>
+<body><header><h1>Acoustic convergence</h1><p>Sealed 6 mm 316L water-meter lid · acoustic in · LoRa out · conference evidence set</p></header>
+
+<nav>
+<a href="index.html">Index</a>
+<a href="system-overview.html">System flow</a>
+<a href="lid-assembly.html">Lid assembly</a>
+<a href="antenna.html">Antenna</a>
+<a href="acoustic-convergence.html">Convergence</a>
+<a href="contact.html">Contact</a>
+<a href="energy.html">Energy</a>
+<a href="prior-art.html">Prior art</a>
+<a href="evidence-map.html">Evidence map</a>
+<a href="../../docs/REPORT.md">Report</a>
+</nav>
+<main>
+<div class='card'><h2>5% gate: ΔV2, n=64 → n=80</h2>
+<svg viewBox='0 0 900 390'><line x1='50' y1='320' x2='860' y2='320' stroke='#253140'/>
+<line x1='50' y1='100' x2='860' y2='100' stroke='#ff6b6b' stroke-dasharray='6 5'/><text x='800' y='94' fill='#ff6b6b' font-size='11'>5%</text>
+<rect x='100' y='319.43129242531506' width='42' height='0.5687075746849112' fill='#42d392' opacity='.85'/><text x='104' y='313.43129242531506' fill='#dfe7ef' font-size='11'>-0.5%</text><text x='92' y='345' fill='#8fa3b8' font-size='10'>240</text><text x='92' y='360' fill='#8fa3b8' font-size='10'>narrow</text><rect x='290' y='317.0980881015838' width='42' height='2.9019118984162' fill='#ff6b6b' opacity='.85'/><text x='294' y='311.0980881015838' fill='#dfe7ef' font-size='11'>+2.4%</text><text x='282' y='345' fill='#8fa3b8' font-size='10'>240</text><text x='282' y='360' fill='#8fa3b8' font-size='10'>wide</text><rect x='480' y='237.7911245200561' width='42' height='82.20887547994393' fill='#ff6b6b' opacity='.85'/><text x='484' y='231.7911245200561' fill='#dfe7ef' font-size='11'>+68.5%</text><text x='472' y='345' fill='#8fa3b8' font-size='10'>600</text><text x='472' y='360' fill='#8fa3b8' font-size='10'>narrow</text><rect x='670' y='199.49787580377642' width='42' height='120.50212419622356' fill='#ff6b6b' opacity='.85'/><text x='674' y='193.49787580377642' fill='#dfe7ef' font-size='11'>+100.4%</text><text x='662' y='345' fill='#8fa3b8' font-size='10'>600</text><text x='662' y='360' fill='#8fa3b8' font-size='10'>wide</text></svg>
+<p class='small muted'>Bars are absolute ΔV2. Green = pass; red = fail. The 600 mm plate also fails on ΔP_load (+159% narrow, +290% wide).</p></div>
+<div class='card' style='margin-top:16px'><h2>Table</h2><table>
+<tr><th>dataset</th><th>band</th><th>ΔIL dB</th><th>ΔV2</th><th>ΔP_load</th><th>gate</th></tr><tr><td>240</td><td>narrow_9_11</td><td>+0.048</td><td>-0.47%</td><td>+1.70%</td><td><span class='badge good'>PASS</span></td></tr><tr><td>240</td><td>wide_5_20</td><td>+0.029</td><td>+2.42%</td><td>+11.83%</td><td><span class='badge bad'>FAIL</span></td></tr><tr><td>600</td><td>narrow_9_11</td><td>-4.895</td><td>+68.51%</td><td>+159.13%</td><td><span class='badge bad'>FAIL</span></td></tr><tr><td>600</td><td>wide_5_20</td><td>-6.109</td><td>+100.42%</td><td>+289.74%</td><td><span class='badge bad'>FAIL</span></td></tr></table></div><div class='card' style='margin-top:16px'><h2>Verdict</h2><p><b>240 mm narrow: converged at 36.5 dB.</b> <b>600 mm: not converged.</b> The 600 mm result is a bounded estimate around 37 dB. The n=96 reference still changes V2 by 18% and P_load by 47% against n=80.</p></div></main>
+<footer>Public paper evidence · <a href="../../docs/README.md">docs</a> · <a href="../README.md">.results</a> · no bench measurement</footer>
+<script></script></body></html>

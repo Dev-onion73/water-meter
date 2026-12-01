@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Complete system and signal flow — water-meter lid telemetry</title><style>
+:root{--bg:#0b0e12;--panel:#141a22;--line:#253140;--text:#dfe7ef;--muted:#8fa3b8;--accent:#4cc9f0;--good:#42d392;--warn:#ffb454;--bad:#ff6b6b;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:28px 6vw 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111823,#0b0e12)}
+header h1{margin:0 0 6px;font-size:clamp(22px,3vw,36px)}header p{margin:0;color:var(--muted);max-width:90ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6vw;border-bottom:1px solid var(--line);background:#0d131b;position:sticky;top:0;z-index:5}
+nav a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px}nav a:hover{color:var(--text);border-color:var(--accent)}
+main{padding:24px 6vw 60px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.good{color:var(--good);border-color:#2c6a52;background:#0e241c}.warn{color:var(--warn);border-color:#6a512c;background:#241d0e}.bad{color:var(--bad);border-color:#6a2c2c;background:#240e0e}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#18212c;color:#cfe2f3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+code{background:#0a0f15;border:1px solid var(--line);padding:1px 5px;border-radius:6px;font-size:12px}
+figure{margin:0}figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+button{background:#18212c;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+svg{width:100%;height:auto;background:#0a0f15;border:1px solid var(--line);border-radius:14px}
+.node{cursor:pointer}.node:hover rect,.node:hover circle{stroke:var(--accent);stroke-width:3}
+.layer{transition:opacity .2s}.dim{opacity:.12}
+#detail{min-height:92px;border-left:3px solid var(--accent)}
+.flow{stroke-dasharray:8 6;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}
+footer{padding:20px 6vw;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style></head>
+<body><header><h1>Complete system and signal flow</h1><p>Sealed 6 mm 316L water-meter lid · acoustic in · LoRa out · conference evidence set</p></header>
+
+<nav>
+<a href="index.html">Index</a>
+<a href="system-overview.html">System flow</a>
+<a href="lid-assembly.html">Lid assembly</a>
+<a href="antenna.html">Antenna</a>
+<a href="acoustic-convergence.html">Convergence</a>
+<a href="contact.html">Contact</a>
+<a href="energy.html">Energy</a>
+<a href="prior-art.html">Prior art</a>
+<a href="evidence-map.html">Evidence map</a>
+<a href="../../docs/REPORT.md">Report</a>
+</nav>
+<main>
+<div class='btnrow'>
+<button class='active' data-layer-btn='all'>All</button>
+<button data-layer-btn='signal'>Signal</button>
+<button data-layer-btn='power'>Power</button>
+<button data-layer-btn='timing'>Timing</button>
+<button data-layer-btn='loss'>Loss</button>
+<button data-layer-btn='evidence'>Evidence</button>
+</div>
+
+<svg viewBox="0 0 1240 700" role="img" aria-label="System and signal flow">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8fa3b8"/></marker>
+<marker id="arrowA" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#4cc9f0"/></marker>
+</defs>
+<text x="30" y="30" fill="#8fa3b8" font-size="14">PIT SIDE</text>
+<text x="390" y="30" fill="#8fa3b8" font-size="14">6 mm 316L TRAY FLOOR</text>
+<text x="850" y="30" fill="#8fa3b8" font-size="14">SURFACE TAG</text>
+<rect x="20" y="55" width="300" height="590" rx="16" fill="#101923" stroke="#253140"/>
+<rect x="340" y="55" width="470" height="590" rx="16" fill="#0d131b" stroke="#253140"/>
+<rect x="830" y="55" width="390" height="590" rx="16" fill="#101923" stroke="#253140"/>
+
+<g class="node" data-key="meter"><rect x="50" y="90" width="220" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="65" y="115" fill="#dfe7ef" font-size="14">Meter / pulse</text><text x="65" y="133" fill="#8fa3b8" font-size="11">mains-powered pit unit</text></g>
+<g class="node" data-key="driver"><rect x="50" y="180" width="220" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="65" y="205" fill="#dfe7ef" font-size="14">Piezo driver</text><text x="65" y="223" fill="#8fa3b8" font-size="11">10 kHz, 30 Vpp</text></g>
+<g class="node" data-key="tx"><rect x="50" y="270" width="220" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="65" y="295" fill="#dfe7ef" font-size="14">TX b35 piezo</text><text x="65" y="313" fill="#8fa3b8" font-size="11">signal only</text></g>
+
+<g class="node" data-key="steel"><rect x="380" y="140" width="390" height="70" rx="10" fill="#18212c" stroke="#ffb454"/><text x="395" y="168" fill="#dfe7ef" font-size="14">6 mm 316L tray floor</text><text x="395" y="188" fill="#8fa3b8" font-size="11">RF opaque: 407 skin depths · acoustic absorption &lt;0.2 dB</text></g>
+<g class="node" data-key="contact"><rect x="380" y="235" width="390" height="70" rx="10" fill="#18212c" stroke="#ff6b6b"/><text x="395" y="263" fill="#dfe7ef" font-size="14">Ø25 boss / dry contact</text><text x="395" y="283" fill="#8fa3b8" font-size="11">perfect-bond baseline; compliant contact +1.4–1.6 dB</text></g>
+<g class="node" data-key="rx"><rect x="380" y="330" width="390" height="70" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="395" y="358" fill="#dfe7ef" font-size="14">RX b35 piezo</text><text x="395" y="378" fill="#8fa3b8" font-size="11">acoustic to electrical</text></g>
+
+<g class="node" data-key="wake"><rect x="870" y="90" width="300" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="885" y="115" fill="#dfe7ef" font-size="14">Wake detector</text><text x="885" y="133" fill="#8fa3b8" font-size="11">low-power listen</text></g>
+<g class="node" data-key="mcu"><rect x="870" y="180" width="300" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="885" y="205" fill="#dfe7ef" font-size="14">Tag MCU</text><text x="885" y="223" fill="#8fa3b8" font-size="11">demodulate and frame</text></g>
+<g class="node" data-key="lora"><rect x="870" y="270" width="300" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="885" y="295" fill="#dfe7ef" font-size="14">LoRa transceiver</text><text x="885" y="313" fill="#8fa3b8" font-size="11">865 MHz, 14 dBm</text></g>
+<g class="node" data-key="antenna"><rect x="870" y="360" width="300" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="885" y="385" fill="#dfe7ef" font-size="14">133 mm dipole</text><text x="885" y="403" fill="#8fa3b8" font-size="11">flush with paving</text></g>
+<g class="node" data-key="battery"><rect x="870" y="450" width="300" height="58" rx="10" fill="#18212c" stroke="#42d392"/><text x="885" y="475" fill="#dfe7ef" font-size="14">Battery</text><text x="885" y="493" fill="#8fa3b8" font-size="11">CR2477 · 268 mAh / 10 yr</text></g>
+<g class="node" data-key="gateway"><rect x="870" y="560" width="300" height="58" rx="10" fill="#18212c" stroke="#4cc9f0"/><text x="885" y="585" fill="#dfe7ef" font-size="14">LoRa gateway</text><text x="885" y="603" fill="#8fa3b8" font-size="11">range estimate, not measured</text></g>
+
+<g class="layer" data-layer="signal">
+<path d="M270 119 H330 V209 H380" fill="none" stroke="#4cc9f0" stroke-width="2" marker-end="url(#arrowA)" class="flow"/>
+<path d="M270 209 H330" fill="none" stroke="#4cc9f0" stroke-width="2" marker-end="url(#arrowA)"/>
+<path d="M270 299 H330 V365 H380" fill="none" stroke="#4cc9f0" stroke-width="2" marker-end="url(#arrowA)" class="flow"/>
+<path d="M770 365 H830 V119 H870" fill="none" stroke="#4cc9f0" stroke-width="2" marker-end="url(#arrowA)" class="flow"/>
+<path d="M870 119 H830 V209 H770" fill="none" stroke="#8fa3b8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+</g>
+<g class="layer" data-layer="power">
+<path d="M180 149 V180" fill="none" stroke="#42d392" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1010 450 V420" fill="none" stroke="#42d392" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1030" y="440" fill="#42d392" font-size="11">battery → tag</text>
+</g>
+</svg>
+
+<div class='card' id='layerinfo'><h2>All layers</h2><p class='muted'>Select a layer above. Click a node for the evidence file.</p></div>
+<div class='card' id='detail'><h2>Click a node</h2><p class='muted'>The detail panel shows the claim, the number, and the evidence file.</p></div>
+<div class='grid' style='margin-top:16px'>
+<div class='card'><h2>Physical</h2><p>Pit unit → TX piezo → 6 mm 316L → boss/contact → RX piezo → tag → antenna → gateway.</p></div>
+<div class='card'><h2>Signal</h2><p>Acoustic data enters the tag. The tag originates a LoRa packet. It does not relay the acoustic waveform.</p></div>
+<div class='card'><h2>Power</h2><p>The pit unit is mains-powered. The tag has its own battery. The piezo carries signal only.</p></div>
+</div>
+</main>
+<footer>Public paper evidence · <a href="../../docs/README.md">docs</a> · <a href="../README.md">.results</a> · no bench measurement</footer>
+<script>
+const D={"meter": ["Meter / pit unit", "The meter produces a pulse or digital reading. The pit unit is mains-powered.", "../reports/findings/s2-answer-r1.md"], "driver": ["Piezo driver", "Drives the TX b35 at about 10 kHz, 30 Vpp. The real drive is about 1.05 mW; the system upper bound is 0.3 Wh over 10 years.", "../numbers/energy/pit-budget.json"], "tx": ["TX piezo", "b35: 35 mm brass, 25 mm ceramic, 0.42 mm brass, 0.801 mm PZT equivalent thickness.", "../reports/method/piezo-datasheet-35mm.md"], "steel": ["6 mm 316L tray floor", "RF: about 407 skin depths, 3539 dB. Acoustic: steel absorption <0.2 dB.", "../numbers/physics/rf-skin-depth.json"], "contact": ["Dry clamp / boss", "\u00d825 boss on \u00d835 piezo. Perfect bond is the baseline. A compliant 30 \u00b5m contact at 1 GPa costs about 1.4\u20131.6 dB.", "../numbers/acoustic/contact-600.csv"], "rx": ["RX piezo", "Receives the acoustic signal. The tag is not powered by the piezo.", "../numbers/acoustic/240_n80_narrow_9_11.json"], "wake": ["Wake detector", "Low-power detector. Cold wake fails: 168 s to handshake.", "../docs/sections/11-energy-protocol-and-cold-wake.md"], "mcu": ["Tag MCU", "Frames the reading. The tag has its own battery.", "../numbers/energy/tag-budget.json"], "lora": ["LoRa transceiver", "865 MHz, 14 dBm, SF12, 280 ms airtime in the baseline budget.", "../numbers/energy/tag-budget.json"], "antenna": ["133 mm printed dipole", "Flush with paving. Simulated 100 + 7j \u03a9, 0.52 dB mismatch, 11.90 dBi peak, 5.94 dBi horizon.", "../numbers/antenna/antenna_plate600_quick_L133_h80.json"], "battery": ["Tag battery", "CR2477 1000 mAh covers 268 mAh/10 yr. CR2032 fails at about 8 years.", "../numbers/energy/tag-budget.json"], "gateway": ["LoRa gateway", "Outward link. Range estimate 300\u2013600 m; 1.4 km is an upper bound, not a result.", "../docs/sections/07-antenna-design-and-simulation.md"]};
+document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{
+ const k=n.dataset.key,d=D[k]; if(!d)return;
+ document.getElementById('detail').innerHTML=`<h2>${d[0]}</h2><p>${d[1]}</p><p><a href="${d[2]}">Evidence file</a></p>`;
+}));
+const L={
+ all:["All layers","Physical stack, signal path, power, timing, loss, and evidence. Click a node for its source file."],
+ signal:["Signal","Pit data → piezo driver → acoustic path → RX piezo → wake detector → MCU → LoRa → gateway. The tag originates the packet; it does not relay the waveform."],
+ power:["Power","The pit unit is mains-powered. The tag has a CR2477 battery. The piezo carries signal only, not power."],
+ timing:["Timing","10 kHz carrier. About 222 Hz bandwidth at Q=30. 50 ms ACK. 0.5 s wake header. Cold wake fails at 168 s."],
+ loss:["Loss budget","RF −3539 dB bulk. Acoustic 36.5 dB coupon / ~37 dB bounded 600. Contact +1.4–1.6 dB if compliant. Antenna 99.9% method, 0.52 dB mismatch. Dielectric fill 1.31 dB."],
+ evidence:["Evidence","All values are simulated or calculated. There is no bench S21. The 600 mm acoustic result is not converged. The dry clamp is not measured."]
+};
+function setLayer(v){
+ document.querySelectorAll('[data-layer]').forEach(g=>g.classList.toggle('dim',v!=='all'&&g.dataset.layer!==v));
+ document.querySelectorAll('[data-layer-btn]').forEach(b=>b.classList.toggle('active',b.dataset.layerBtn===v));
+ const d=L[v]||L.all;document.getElementById('layerinfo').innerHTML=`<h2>${d[0]}</h2><p class='muted'>${d[1]}</p>`;
+}
+document.querySelectorAll('[data-layer-btn]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layerBtn)));
+</script></body></html>

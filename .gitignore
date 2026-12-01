@@ -14,6 +14,17 @@
 **/results/stl/
 **/results/material_data/
 
+# Mesh artefacts: meshes, per-case mesh audits, and the coarse solve trees are
+# reproducible from the mesh-generation and pipeline scripts, which stay
+# tracked (Pit-Modelling/simulation_preparation, Test-Runs/*/run-subset.sh).
+**/meshes/
+**/mesh/
+**/audits/
+Test-Runs/**/coarse/
+*.msh
+*.audit.txt
+
+
 # ---------------------------------------------------------------------------
 # Python
 # ---------------------------------------------------------------------------
@@ -52,6 +63,7 @@ Thumbs.db
 # the project's evidence base, but they are not published to the repo.
 Context/Lit-review/
 Context/model-context/
+Context/.model/
 # Any .dump directory anywhere in the project is a local archive of superseded
 # or unused material. It is never published.
 .dump/
