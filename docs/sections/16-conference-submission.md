@@ -4,6 +4,8 @@
 
 The target venue is **ICTIAIR 2027**, the Second International Conference on Technological Innovation and AI Research.
 
+> **Venue decision under review:** see the [conference fit report](../CONFERENCE-FIT.md) for the comparison with I2MTC, TENSYMP, ESCI, WIE-RISE, EM³I, and CSNT.
+
 | item | detail |
 |---|---|
 | dates | 24–26 February 2027 |

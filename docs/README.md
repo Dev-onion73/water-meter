@@ -46,6 +46,7 @@ It uses ASD-STE100 style: short sentences, active voice, simple terms.
 - [Claims](CLAIMS.md) — allowed and forbidden wording.
 - [Limitations](LIMITATIONS.md) — what is not established.
 - [Submission](SUBMISSION.md) — ICTIAIR 2027 requirements.
+- [Conference fit](CONFERENCE-FIT.md) — venue comparison, fit scores, and recommendation.
 - [Appendices](appendices/README.md) — numbers, glossary, references, file map.
 
 ## Warnings

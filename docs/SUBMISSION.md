@@ -1,5 +1,7 @@
 # ICTIAIR 2027 submission
 
+> **Venue note:** the current documentation target is ICTIAIR 2027. The [conference fit report](CONFERENCE-FIT.md) tests that choice against six other venues. Read it before the final submission decision.
+
 | item | detail |
 |---|---|
 | conference | **Second International Conference on Technological Innovation and AI Research** |
